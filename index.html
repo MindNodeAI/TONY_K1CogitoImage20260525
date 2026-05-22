@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卡爾吉特數位轉型與品牌升級提案 - TONY 顧問系統 (完整文本+專業版AI)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google OAuth & 檔案解析套件 -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.21/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#1e3a8a', secondary: '#3b82f6', accent: '#d97706', dark: '#1e293b', success: '#10b981' },
+                    fontFamily: { sans: ['"Noto Sans TC"', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .tab-btn { position: relative; transition: all 0.3s; }
+        .tab-btn::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 2px; background-color: #1e3a8a; transition: width 0.3s; }
+        .tab-btn:hover::after { width: 100%; }
+        .tab-btn.active { color: #1e3a8a; font-weight: 600; }
+        .tab-btn.active::after { width: 100%; }
+        
+        .ai-term { cursor: pointer; text-decoration: underline; text-decoration-style: dashed; text-decoration-color: #d97706; text-underline-offset: 4px; color: #1e3a8a; font-weight: 500; transition: all 0.2s; }
+        .ai-term:hover { color: #d97706; background-color: #fef3c7; border-radius: 2px; }
+
+        #chatbox-container { resize: both; overflow: hidden; min-width: 320px; min-height: 450px; max-width: 90vw; max-height: 90vh; }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        @keyframes syncSpin { 100% { transform: rotate(360deg); } }
+        .sync-icon.syncing { animation: syncSpin 1.5s linear infinite; color: #3b82f6; }
+        
+        .content-table th, .content-table td { border: 1px solid #e2e8f0; padding: 12px; }
+        .content-table th { background-color: #f8fafc; color: #475569; font-weight: 600; }
+
+        .zoomable-image { cursor: zoom-in; transition: transform 0.3s ease; }
+        .zoomable-image:hover { transform: scale(1.02); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col relative">
+
+    <!-- API Key 配置區 -->
+    <div class="bg-dark text-white py-4 px-4 shadow-md relative z-[50]">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-6">
+                <img src="https://i.postimg.cc/fT2sQW09/1.png" alt="Logo" class="h-12 object-contain bg-white/10 p-1 rounded">
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-white tracking-wide">卡爾吉特數位轉型與品牌升級</h1>
+                    <p class="text-secondary font-bold text-sm">全面導入 AI 協作模式的新範式</p>
+                </div>
+            </div>
+            
+            <div class="bg-slate-800 p-3 rounded-lg border border-slate-700 w-full md:w-auto">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2 text-sm font-medium">
+                        <i class="fa-solid fa-key text-accent"></i> <span>TONY 顧問 AI 核心解鎖</span>
+                    </div>
+                    <div class="text-xs text-slate-300 flex items-center gap-2">
+                        <span id="apiStatus" class="text-slate-400"><i class="fa-solid fa-circle-xmark text-red-400"></i> 未連線</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 relative w-full">
+                    <input type="password" id="apiKeyInput" placeholder="請貼上 Gemini API Key..." 
+                           class="px-3 py-2 rounded bg-slate-700 text-white placeholder-slate-400 border border-slate-600 focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary w-full md:w-64 text-sm pr-10 transition-all">
+                    <button onclick="toggleKeyVisibility()" class="absolute right-24 text-slate-400 hover:text-white top-1/2 -translate-y-1/2" title="顯示/隱藏">
+                        <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                    </button>
+                    <button onclick="saveApiKey()" class="bg-secondary hover:bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium transition-colors shadow-sm whitespace-nowrap">
+                        啟動系統
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 核心內容區 -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
+        
+        <!-- 左側：顧問簡介 -->
+        <aside class="lg:col-span-3 space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 overflow-hidden relative sticky top-6">
+                <div class="absolute top-0 left-0 w-full h-16 bg-primary/10"></div>
+                <div class="relative flex flex-col items-center mt-4">
+                    <img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" alt="TONY 顧問" class="w-28 h-28 rounded-full border-4 border-white shadow-md object-cover">
+                    <h2 class="text-xl font-bold text-slate-800 mt-4">TONY 楊文澤 顧問</h2>
+                    <p class="text-secondary font-medium text-sm mt-1 mb-4 text-center">資深數位行銷科技顧問<br>生成式 AI 創作者 / 創業導師</p>
+                    
+                    <div class="w-full space-y-5 text-sm">
+                        <div><h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider border-b pb-1 mb-2">現職 Current</h3><ul class="space-y-1 text-slate-600"><li><i class="fa-solid fa-briefcase text-slate-400 w-4"></i> 龍華科大 數位行銷講師</li><li><i class="fa-solid fa-briefcase text-slate-400 w-4"></i> 智策慧 品牌行銷科技顧問</li></ul></div>
+                        <div><h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider border-b pb-1 mb-2">經歷 Experience</h3><ul class="space-y-1 text-slate-600"><li><i class="fa-solid fa-check text-secondary w-4"></i> 脈動心聯 創辦人暨執行長</li><li><i class="fa-solid fa-check text-secondary w-4"></i> 宏碁集團建碁AOPEN 全球品牌總監/發言人(14年)</li><li><i class="fa-solid fa-check text-secondary w-4"></i> 台灣數位看板多媒體聯盟 副會長</li></ul></div>
+                        <div><h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider border-b pb-1 mb-2">專家授課經歷</h3><ul class="space-y-1 text-slate-600"><li><i class="fa-solid fa-chalkboard-user text-accent w-4"></i> CPC 生產力中心 經營管理顧問師班 講師</li><li><i class="fa-solid fa-chalkboard-user text-accent w-4"></i> 台大 EMBA / 長榮 EMBA / 北科大 業師</li><li><i class="fa-solid fa-chalkboard-user text-accent w-4"></i> 新光人壽 AI 工具應用 企業內訓講師</li></ul></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 右側：主要簡報區 -->
+        <section class="lg:col-span-9">
+            
+            <!-- 破題引言與架構圖 -->
+            <div class="bg-gradient-to-r from-primary to-secondary rounded-xl p-8 mb-8 text-white shadow-lg relative" id="section-intro">
+                <button onclick="exportSectionToWord('section-intro', 'TONY顧問_核心洞察分析')" class="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded transition flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-file-word"></i> 匯出 Word
+                </button>
+                <i class="fa-solid fa-quote-left text-4xl opacity-30 mb-4 block"></i>
+                <div class="text-lg leading-relaxed space-y-4 font-medium mb-8">
+                    <p>TONY 顧問，從對方開出的需求來看，TONY 顧問會判斷：卡爾吉特現在不是單一問題，而是進入<strong class="text-accent bg-white px-2 py-0.5 rounded mx-1 shadow-sm text-primary">「經驗型公司要轉成系統型公司」</strong>的轉折點。</p>
+                    <p>卡爾吉特表面上找 TONY 顧問談 AI、品牌、流程；實際上是在問：</p>
+                    <p class="bg-black/20 p-4 rounded-lg border-l-4 border-accent text-xl font-bold">
+                        公司多年累積很多能力，但如何把這些能力變成可被看見、可被複製、可被管理、可被提案、可被 AI 放大的系統？
+                    </p>
+                    <p>這正是 TONY 顧問可以切入的地方。</p>
+                </div>
+                
+                <!-- 高解析度架構圖 -->
+                <div class="mt-6 border border-white/20 rounded-lg overflow-hidden bg-white/10 p-2 shadow-inner">
+                    <p class="text-sm font-bold mb-2 flex items-center gap-2 text-blue-100"><i class="fa-solid fa-magnifying-glass-plus"></i> 點擊下方架構圖可全螢幕放大檢視 (支援滾輪縮放與拖曳)</p>
+                    <img src="https://i.postimg.cc/bv15K2Xs/wei-ming-ming-she-ji-(21).png" alt="卡爾吉特轉型架構圖" onclick="openFullscreenImage(this.src)" class="w-full rounded shadow-md zoomable-image object-cover border-2 border-white/10">
+                </div>
+            </div>
+
+            <!-- 頁籤導覽列 (吸頂設定) -->
+            <div class="border-b border-slate-200 mb-6 flex overflow-x-auto custom-scrollbar pb-1 z-40 sticky top-0 bg-slate-50 pt-3">
+                <button class="tab-btn active px-4 py-3 text-slate-500 font-medium whitespace-nowrap" onclick="switchTab('tab-painpoints', this)">一、核心痛點</button>
+                <button class="tab-btn px-4 py-3 text-slate-500 font-medium whitespace-nowrap" onclick="switchTab('tab-needs', this)">二、6大需求點</button>
+                <button class="tab-btn px-4 py-3 text-slate-500 font-medium whitespace-nowrap" onclick="switchTab('tab-process', this)">三、流程再造</button>
+                <button class="tab-btn px-4 py-3 text-slate-500 font-medium whitespace-nowrap" onclick="switchTab('tab-tools', this)">四、AI工具建議</button>
+                <button class="tab-btn px-4 py-3 text-slate-500 font-medium whitespace-nowrap" onclick="switchTab('tab-judgment', this)">五~七、交付與判斷</button>
+                
+                <!-- 系統互動區 -->
+                <button class="tab-btn px-4 py-3 text-accent font-bold whitespace-nowrap bg-accent/10 rounded-t-lg ml-2 border-x border-t border-accent/20" onclick="switchTab('tab-ai-tasks', this)">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>[系統] AI 任務生成器
+                </button>
+                <button class="tab-btn px-4 py-3 text-success font-bold whitespace-nowrap bg-emerald-50 rounded-t-lg border-x border-t border-emerald-100" onclick="switchTab('tab-kickoff', this)">
+                    <i class="fa-brands fa-google-drive mr-2"></i>[系統] 啟動會議診斷
+                </button>
+            </div>
+
+            <div class="relative">
+                
+                <!-- 內容 1：核心痛點 (完整原文) -->
+                <div id="tab-painpoints" class="tab-content active space-y-8">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <h2 class="text-2xl font-bold text-slate-800">一、從需求反推：卡爾吉特目前遇到的核心痛點</h2>
+                        <button onclick="exportSectionToWord('tab-painpoints', 'TONY顧問_核心痛點分析')" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded text-sm font-medium transition flex items-center"><i class="fa-solid fa-file-word text-blue-600 mr-2"></i>匯出</button>
+                    </div>
+
+                    <!-- 1 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <h3 class="text-xl font-bold text-primary">1. 品牌價值說不清楚</h3>
+                        <p class="text-slate-700 font-medium">卡爾吉特提到：</p>
+                        <ul class="list-disc pl-6 text-slate-600 space-y-1">
+                            <li>公司品牌定位與形象整理</li>
+                            <li>官網、案例、社群與對外內容建議</li>
+                            <li>設計獎、品牌曝光</li>
+                            <li>代表案例品牌敘事</li>
+                        </ul>
+                        <p class="text-slate-600">這代表卡爾吉特可能有很多案子、很多作品、很多經驗，但沒有整理成清楚的品牌語言。</p>
+                        
+                        <p class="font-bold text-slate-800">可能痛點</p>
+                        <table class="w-full text-sm text-left content-table">
+                            <thead><tr><th class="w-1/3">表面需求</th><th>背後痛點</th></tr></thead>
+                            <tbody class="text-slate-700">
+                                <tr><td>想整理品牌定位</td><td class="text-red-600">不知道公司在市場上的差異化是什麼</td></tr>
+                                <tr><td>想整理官網與案例</td><td class="text-red-600">案例很多，但沒有變成品牌資產</td></tr>
+                                <tr><td>想做設計獎與曝光</td><td class="text-red-600">有作品，但不懂如何包裝成評審與市場看得懂的敘事</td></tr>
+                                <tr><td>想研究市場趨勢</td><td class="text-red-600">擔心傳統展示設計模式被新競爭者取代</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="bg-blue-50 border-l-4 border-secondary p-4 mt-4">
+                            <p class="font-bold text-slate-800 mb-1">TONY 顧問的判斷</p>
+                            <p class="text-slate-700">卡爾吉特可能不缺作品，卡爾吉特缺的是：<br><strong class="text-accent text-lg">把作品轉成品牌聲量、信任感與成交理由的敘事系統。</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- 2 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <h3 class="text-xl font-bold text-primary">2. 提案與標案流程可能太依賴個人經驗</h3>
+                        <p class="text-slate-700 font-medium">卡爾吉特提到：</p>
+                        <ul class="list-disc pl-6 text-slate-600 space-y-1">
+                            <li><span class="ai-term" onclick="explainTerm('RFP (Request for Proposal)')">RFP</span> 分析</li>
+                            <li>提案架構</li>
+                            <li>簡報內容討論</li>
+                            <li>小型標案協作測試</li>
+                            <li>提案、案例與知識整理方式研究</li>
+                        </ul>
+                        <p class="text-slate-600">這表示卡爾吉特的提案流程可能目前仍偏「靠人、靠經驗、靠臨場救火」。</p>
+                        
+                        <p class="font-bold text-slate-800">可能痛點</p>
+                        <table class="w-full text-sm text-left content-table">
+                            <thead><tr><th class="w-1/3">表面需求</th><th>背後痛點</th></tr></thead>
+                            <tbody class="text-slate-700">
+                                <tr><td>RFP 分析</td><td class="text-red-600">客戶需求拆解沒有標準流程</td></tr>
+                                <tr><td>提案架構</td><td class="text-red-600">每次提案都從頭想，缺少模板</td></tr>
+                                <tr><td>簡報內容討論</td><td class="text-red-600">設計能力有，但提案說服結構不夠穩</td></tr>
+                                <tr><td>案例整理</td><td class="text-red-600">過去成功經驗沒有被有效複用</td></tr>
+                                <tr><td>小型標案測試</td><td class="text-red-600">想降低提案成本，提高產出效率</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="bg-blue-50 border-l-4 border-secondary p-4 mt-4">
+                            <p class="font-bold text-slate-800 mb-1">TONY 顧問的判斷</p>
+                            <p class="text-slate-700">卡爾吉特需要的不是單純「幫忙寫提案」，而是建立：<br><strong class="text-accent text-lg">RFP → 需求拆解 → 案例對應 → 提案架構 → 簡報生成 → 內部審核 → 對外簡報<br>的一套可複製流程。</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- 3 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <h3 class="text-xl font-bold text-primary">3. 專案管理與內部協作可能不夠透明</h3>
+                        <p class="text-slate-700 font-medium">卡爾吉特提到：</p>
+                        <ul class="list-disc pl-6 text-slate-600 space-y-1">
+                            <li>專案 <span class="ai-term" onclick="explainTerm('Workflow 流程設計')">workflow</span></li>
+                            <li><span class="ai-term" onclick="explainTerm('Issue Tracking 議題追蹤')">issue tracking</span></li>
+                            <li>reporting</li>
+                            <li>專案紀錄</li>
+                            <li>問題追蹤</li>
+                            <li>資訊整合</li>
+                        </ul>
+                        <p class="text-slate-600">這些字非常關鍵。通常公司會提出這些需求，表示內部可能有以下狀況：</p>
+                        
+                        <p class="font-bold text-slate-800">可能痛點</p>
+                        <table class="w-full text-sm text-left content-table">
+                            <thead><tr><th class="w-1/3">表面需求</th><th>背後痛點</th></tr></thead>
+                            <tbody class="text-slate-700">
+                                <tr><td>workflow 整理</td><td class="text-red-600">流程靠默契，沒有明確階段與責任</td></tr>
+                                <tr><td>issue tracking</td><td class="text-red-600">問題很多，但沒有統一追蹤機制</td></tr>
+                                <tr><td>reporting</td><td class="text-red-600">老闆或主管不知道專案進度與風險</td></tr>
+                                <tr><td>專案紀錄</td><td class="text-red-600">開會很多，但決議與知識沒有沉澱</td></tr>
+                                <tr><td>資訊整合</td><td class="text-red-600">資料散在 LINE、Email、簡報、雲端、個人電腦</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="bg-blue-50 border-l-4 border-secondary p-4 mt-4">
+                            <p class="font-bold text-slate-800 mb-1">TONY 顧問的判斷</p>
+                            <p class="text-slate-700">卡爾吉特可能正在面對典型專案型公司的問題：<br><strong class="text-accent text-lg">案子越多，越靠人治；人越忙，資訊越散；資訊越散，管理越累。這時候不是直接導入工具，而是先做流程盤點。</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- 4 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <h3 class="text-xl font-bold text-primary">4. 知識沒有沉澱，導致每次都重新做</h3>
+                        <p class="text-slate-700 font-medium">卡爾吉特提到：</p>
+                        <ul class="list-disc pl-6 text-slate-600 space-y-1">
+                            <li>案例整理</li>
+                            <li>知識整理方式研究</li>
+                            <li><span class="ai-term" onclick="explainTerm('SOP (標準作業程序)')">SOP</span></li>
+                            <li>專案紀錄</li>
+                            <li>資訊整合方式</li>
+                        </ul>
+                        <p class="text-slate-600">這代表卡爾吉特很可能有大量經驗，但沒有變成公司資產。</p>
+                        
+                        <p class="font-bold text-slate-800">可能痛點</p>
+                        <table class="w-full text-sm text-left content-table">
+                            <thead><tr><th class="w-1/3">表面需求</th><th>背後痛點</th></tr></thead>
+                            <tbody class="text-slate-700">
+                                <tr><td>知識整理</td><td class="text-red-600">經驗留在資深員工腦中</td></tr>
+                                <tr><td>SOP</td><td class="text-red-600">新人學習成本高</td></tr>
+                                <tr><td>案例資料庫</td><td class="text-red-600">過去作品無法快速用於新提案</td></tr>
+                                <tr><td>reporting</td><td class="text-red-600">專案過程沒有形成可回顧資料</td></tr>
+                                <tr><td>資料整理</td><td class="text-red-600">很多資料存在，但找不到、用不上</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="bg-blue-50 border-l-4 border-secondary p-4 mt-4">
+                            <p class="font-bold text-slate-800 mb-1">TONY 顧問的判斷</p>
+                            <p class="text-slate-700">卡爾吉特需要的是：<br><strong class="text-accent text-lg">把專案經驗從「個人記憶」轉成「組織知識庫」。</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- 5 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <h3 class="text-xl font-bold text-primary">5. 卡爾吉特想用 AI，但還不知道 AI 該放在哪裡</h3>
+                        <p class="text-slate-700 font-medium">卡爾吉特提到：</p>
+                        <ul class="list-disc pl-6 text-slate-600 space-y-1">
+                            <li>AI 於空間設計、展示內容與簡報發展</li>
+                            <li>AI 協作於企劃、視覺、內容與提案流程</li>
+                            <li>AI 於資料整理、生成、分析與溝通</li>
+                            <li>員工 AI 協作觀念交流</li>
+                            <li>未來 AI 協作模式研究</li>
+                        </ul>
+                        <p class="text-slate-600">這表示卡爾吉特不是單純想上課，而是想知道：<br>AI 到底能不能改善我們的工作？可以放在哪些流程？員工該怎麼用？會不會提高提案效率？會不會改善管理？</p>
+                        
+                        <p class="font-bold text-slate-800">可能痛點</p>
+                        <table class="w-full text-sm text-left content-table">
+                            <thead><tr><th class="w-1/3">表面需求</th><th>背後痛點</th></tr></thead>
+                            <tbody class="text-slate-700">
+                                <tr><td>AI 工具示範</td><td class="text-red-600">內部不知道哪些 AI 真正有用</td></tr>
+                                <tr><td>AI 提案流程測試</td><td class="text-red-600">想降低提案製作時間</td></tr>
+                                <tr><td>AI 資料整理</td><td class="text-red-600">文件與資訊太多，整理效率低</td></tr>
+                                <tr><td>AI 溝通</td><td class="text-red-600">內部跨部門溝通可能不夠順</td></tr>
+                                <tr><td>員工觀念交流</td><td class="text-red-600">擔心員工抗拒或亂用 AI</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="bg-blue-50 border-l-4 border-secondary p-4 mt-4">
+                            <p class="font-bold text-slate-800 mb-1">TONY 顧問的判斷</p>
+                            <p class="text-slate-700">卡爾吉特現在不是需要「AI 工具清單」，而是需要：<br><strong class="text-accent text-lg">AI 應用場景地圖 ＋ 工作流導入路線圖 ＋ 員工使用規範。</strong></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 內容 2：6大需求點 (完整原文) -->
+                <div id="tab-needs" class="tab-content space-y-6">
+                    <div class="flex justify-between items-center border-b pb-2 mb-6">
+                        <h2 class="text-2xl font-bold text-slate-800">二、TONY 顧問會幫卡爾吉特定義成 6 大需求點</h2>
+                        <button onclick="exportSectionToWord('tab-needs', 'TONY顧問_6大需求點')" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded text-sm font-medium transition flex items-center"><i class="fa-solid fa-file-word text-blue-600 mr-2"></i>匯出</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- 1 -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-xl font-bold text-primary mb-2">需求點 1：品牌資產化</h3>
+                            <p class="text-slate-600 mb-4 font-medium">不是做漂亮官網而已，而是把公司能力整理成可被市場理解的品牌資產。</p>
+                            <div class="bg-slate-50 p-4 rounded border border-slate-100">
+                                <strong class="text-slate-800 block mb-2">應做事項</strong>
+                                <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                                    <li>品牌定位重整</li>
+                                    <li>代表案例分類</li>
+                                    <li>案例故事模板</li>
+                                    <li>設計價值敘事</li>
+                                    <li>官網內容架構</li>
+                                    <li>社群曝光策略</li>
+                                    <li>設計獎申請敘事</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 2 -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-xl font-bold text-primary mb-2">需求點 2：提案流程標準化</h3>
+                            <p class="text-slate-600 mb-4 font-medium">把每次提案從「臨時拼湊」變成「有方法、有模板、有資料庫」。</p>
+                            <div class="bg-slate-50 p-4 rounded border border-slate-100">
+                                <strong class="text-slate-800 block mb-2">應做事項</strong>
+                                <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                                    <li>RFP 分析表</li>
+                                    <li>客戶需求拆解表</li>
+                                    <li>提案架構模板</li>
+                                    <li>案例對應資料庫</li>
+                                    <li>預算與時程說明模板</li>
+                                    <li>簡報審核清單</li>
+                                    <li>得標／未得標回顧表</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 3 -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-xl font-bold text-primary mb-2">需求點 3：專案管理透明化</h3>
+                            <p class="text-slate-600 mb-4 font-medium">讓老闆、主管、設計、業務、執行團隊都知道專案在哪裡、卡在哪裡、誰負責。</p>
+                            <div class="bg-slate-50 p-4 rounded border border-slate-100">
+                                <strong class="text-slate-800 block mb-2">應做事項</strong>
+                                <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                                    <li>專案流程分階段</li>
+                                    <li>任務責任表</li>
+                                    <li>issue tracking 表</li>
+                                    <li>會議紀錄模板</li>
+                                    <li>週報／月報格式</li>
+                                    <li>風險追蹤清單</li>
+                                    <li>專案結案回顧</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 4 -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-xl font-bold text-primary mb-2">需求點 4：知識管理系統化</h3>
+                            <p class="text-slate-600 mb-4 font-medium">把公司過去的作品、流程、提案、素材、問題、經驗全部變成可搜尋、可複用的資產。</p>
+                            <div class="bg-slate-50 p-4 rounded border border-slate-100">
+                                <strong class="text-slate-800 block mb-2">應做事項</strong>
+                                <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                                    <li>案例資料庫</li>
+                                    <li>提案素材庫</li>
+                                    <li>客戶需求資料庫</li>
+                                    <li>常見問題庫</li>
+                                    <li>SOP 知識庫</li>
+                                    <li>設計獎資料庫</li>
+                                    <li>AI Prompt 模板庫</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 5 -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-xl font-bold text-primary mb-2">需求點 5：AI 協作流程化</h3>
+                            <p class="text-slate-600 mb-4 font-medium">不是讓員工各自玩 AI，而是讓 AI 放到正確工作節點。</p>
+                            <div class="bg-slate-50 p-4 rounded border border-slate-100">
+                                <strong class="text-slate-800 block mb-2">應做事項</strong>
+                                <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                                    <li>AI 使用場景盤點</li>
+                                    <li>各部門 AI 任務清單</li>
+                                    <li>AI 提案輔助流程</li>
+                                    <li>AI 簡報生成流程</li>
+                                    <li>AI 會議摘要流程</li>
+                                    <li>AI 案例整理流程</li>
+                                    <li>AI 內容審核流程</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 6 -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-xl font-bold text-primary mb-2">需求點 6：組織轉型文化化</h3>
+                            <p class="text-slate-600 mb-4 font-medium">工具導入最難的不是工具，是人。<br>所以卡爾吉特也需要讓員工知道：</p>
+                            <div class="bg-slate-50 p-4 rounded border border-slate-100">
+                                <strong class="text-slate-800 block mb-2">應做事項</strong>
+                                <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                                    <li>為什麼要用 AI</li>
+                                    <li>哪些地方可以用</li>
+                                    <li>哪些地方不能亂用</li>
+                                    <li>用 AI 不是取代設計，而是提升效率</li>
+                                    <li>AI 輸出要有人審核</li>
+                                </ul>
+                            </div>
+                            <p class="text-sm text-accent mt-3 font-bold">這部分剛好很適合 TONY 顧問做內部觀念交流與顧問式教學。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 內容 3：流程再造 (完整原文) -->
+                <div id="tab-process" class="tab-content space-y-6">
+                    <div class="flex justify-between items-center border-b pb-2 mb-6">
+                        <h2 class="text-2xl font-bold text-slate-800">三、需要進行的流程再造</h2>
+                        <button onclick="exportSectionToWord('tab-process', 'TONY顧問_流程再造')" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded text-sm font-medium transition flex items-center"><i class="fa-solid fa-file-word text-blue-600 mr-2"></i>匯出</button>
+                    </div>
+                    <p class="text-lg text-slate-700 mb-6 font-medium">TONY 顧問建議分成 5 條主流程來重整。</p>
+
+                    <!-- 流程 1 -->
+                    <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-6 space-y-4 border-l-4 border-l-primary">
+                        <h3 class="text-xl font-bold text-slate-800">流程一：品牌案例整理流程</h3>
+                        <div>
+                            <p class="font-bold text-red-600 mb-1">現況可能問題</p>
+                            <p class="text-slate-700">作品做完就結束，沒有整理成可行銷的案例故事。</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-primary mb-1">建議流程</p>
+                            <p class="text-slate-700 bg-slate-100 p-3 rounded">專案完成 → 收集資料 → 案例分類 → 成果亮點整理 → 品牌敘事撰寫 → 圖文素材整理 → 官網／社群／獎項／提案再利用</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                            <div class="bg-slate-50 p-4 border border-slate-100 rounded">
+                                <p class="font-bold text-slate-800 mb-2">可設計工具</p>
+                                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                                    <li>案例整理表</li><li>案例故事模板</li><li>設計亮點萃取表</li><li>Before / After 對照表</li><li>案例用途標籤系統</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 p-4 border border-slate-100 rounded">
+                                <p class="font-bold text-accent mb-2">AI 可協助</p>
+                                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                                    <li>案例摘要</li><li>品牌故事撰寫</li><li>社群貼文初稿</li><li>官網案例文案</li><li>設計獎申請敘事草稿</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 流程 2 -->
+                    <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-6 space-y-4 border-l-4 border-l-secondary">
+                        <h3 class="text-xl font-bold text-slate-800">流程二：RFP 與提案流程</h3>
+                        <div>
+                            <p class="font-bold text-red-600 mb-1">現況可能問題</p>
+                            <p class="text-slate-700">看到標案或客戶需求後，靠人腦拆解，容易遺漏重點。</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-primary mb-1">建議流程</p>
+                            <p class="text-slate-700 bg-slate-100 p-3 rounded">RFP 輸入 → AI 初步摘要 → 需求拆解 → 評分條件整理 → 風險判斷 → 案例匹配 → 提案架構 → 簡報草稿 → 內部審核 → 對外提案</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                            <div class="bg-slate-50 p-4 border border-slate-100 rounded">
+                                <p class="font-bold text-slate-800 mb-2">可設計工具</p>
+                                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                                    <li>RFP 分析卡</li><li>提案決策評估表</li><li>提案架構模板</li><li>案例匹配表</li><li>簡報審核清單</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 p-4 border border-slate-100 rounded">
+                                <p class="font-bold text-accent mb-2">AI 可協助</p>
+                                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                                    <li>RFP 摘要</li><li>客戶需求拆解</li><li>評分項目整理</li><li>提案大綱生成</li><li>簡報文案初稿</li><li>Q&A 模擬</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 流程 3 -->
+                    <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-6 space-y-4 border-l-4 border-l-amber-500">
+                        <h3 class="text-xl font-bold text-slate-800">流程三：專案執行與問題追蹤流程</h3>
+                        <div>
+                            <p class="font-bold text-red-600 mb-1">現況可能問題</p>
+                            <p class="text-slate-700">問題散在 LINE 或會議中，缺乏追蹤，容易反覆溝通。</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-primary mb-1">建議流程</p>
+                            <p class="text-slate-700 bg-slate-100 p-3 rounded">專案啟動 → 任務拆解 → 責任分工 → 進度追蹤 → 問題登錄 → 風險升級 → 會議決議 → 週報輸出 → 結案回顧</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                            <div class="bg-slate-50 p-4 border border-slate-100 rounded">
+                                <p class="font-bold text-slate-800 mb-2">可設計工具</p>
+                                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                                    <li>專案任務看板</li><li>Issue Tracking 表</li><li>會議紀錄模板</li><li>週報模板</li><li>風險燈號表</li><li>專案結案回顧表</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 p-4 border border-slate-100 rounded">
+                                <p class="font-bold text-accent mb-2">AI 可協助</p>
+                                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                                    <li>會議紀錄整理</li><li>任務摘要</li><li>問題分類</li><li>週報生成</li><li>延遲風險提醒</li><li>客戶溝通信件草稿</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 流程 4 -->
+                    <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-6 space-y-4 border-l-4 border-l-emerald-500">
+                        <h3 class="text-xl font-bold text-slate-800">流程四：知識管理與案例資料庫流程</h3>
+                        <div>
+                            <p class="font-bold text-red-600 mb-1">現況可能問題</p>
+                            <p class="text-slate-700">資料很多，但沒有標籤、沒有分類、沒有搜尋邏輯。</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-primary mb-1">建議流程</p>
+                            <p class="text-slate-700 bg-slate-100 p-3 rounded">資料收集 → 分類標籤 → 摘要整理 → 案例入庫 → 提案素材化 → 定期更新 → AI 搜尋與再利用</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                            <div class="bg-slate-50 p-4 border border-slate-100 rounded">
+                                <p class="font-bold text-slate-800 mb-2">可設計工具</p>
+                                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                                    <li>Notion / Google Drive 資料庫</li><li>案例標籤系統</li><li>提案素材庫</li><li>圖面與照片歸檔規則</li><li>常見問題庫</li><li>Prompt 模板庫</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 p-4 border border-slate-100 rounded">
+                                <p class="font-bold text-accent mb-2">AI 可協助</p>
+                                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                                    <li>文件摘要</li><li>自動分類</li><li>標籤建議</li><li>搜尋問答</li><li>素材重組</li><li>案例推薦</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 流程 5 -->
+                    <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-6 space-y-4 border-l-4 border-l-purple-500">
+                        <h3 class="text-xl font-bold text-slate-800">流程五：AI 協作治理流程</h3>
+                        <div>
+                            <p class="font-bold text-red-600 mb-1">現況可能問題</p>
+                            <p class="text-slate-700">員工可能各用各的 AI，導致品質不一、資料外洩、內容錯誤。</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-primary mb-1">建議流程</p>
+                            <p class="text-slate-700 bg-slate-100 p-3 rounded">AI 使用情境定義 → 可用／不可用清單 → Prompt 模板 → 輸出審核 → 對外使用確認 → 風險紀錄 → 定期優化</p>
+                            <p class="text-sm text-accent mt-2 font-medium">這適合 TONY 顧問過去已經設計的「模組化」思維，把任務轉成 GEM 或 AI 模組，後續甚至可以變成卡爾吉特內部的 AI 工作助手。</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                            <div class="bg-slate-50 p-4 border border-slate-100 rounded">
+                                <p class="font-bold text-slate-800 mb-2">可設計工具</p>
+                                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                                    <li>AI 可用／不可用清單</li><li>AI 任務卡</li><li>Prompt 模板庫</li><li>AI 內容審核表</li><li>對外發布確認表</li><li>資料安全規範</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 p-4 border border-slate-100 rounded">
+                                <p class="font-bold text-accent mb-2">AI 可協助</p>
+                                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                                    <li>提案初稿</li><li>圖文摘要</li><li>客戶訪談整理</li><li>會議紀錄</li><li>報告生成</li><li>品牌文案</li><li>設計概念文字化</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 內容 4：工具建議 (替換為您指定的全新文案) -->
+                <div id="tab-tools" class="tab-content space-y-8">
+                    <div class="flex justify-between items-center border-b pb-2 mb-6">
+                        <h2 class="text-2xl font-bold text-slate-800">四、TONY 顧問建議評估與試點之 AI 工具與數位工具</h2>
+                        <button onclick="exportSectionToWord('tab-tools', 'TONY顧問_工具導入建議')" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded text-sm font-medium transition flex items-center"><i class="fa-solid fa-file-word text-blue-600 mr-2"></i>匯出</button>
+                    </div>
+                    
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-6">
+                        <p class="text-slate-800 font-medium mb-3">本階段工具建議，並非立即全面導入所有工具，而是依照卡爾吉特目前的品牌、提案、專案流程、知識管理與 AI 協作需求，先進行應用場景盤點、工具評估與小型試點。</p>
+                        <p class="font-bold text-primary mb-2">TONY 顧問建議採取以下原則：</p>
+                        <ul class="list-disc pl-5 space-y-2 text-slate-700">
+                            <li><strong>先流程，後工具。</strong>不因工具熱門而導入，而是先確認實際工作痛點與流程需求。</li>
+                            <li><strong>先試點，後擴散。</strong>第一階段以小型驗證為主，避免一開始就導入大型系統。</li>
+                            <li><strong>先內部使用，後對外應用。</strong>AI 產出先作為整理、討論、草案與輔助，不直接作為正式對外文件。</li>
+                            <li><strong>先顧問規劃，後技術建置。</strong>若涉及 LINE Bot、AI Agent、自動化串接或客製化系統，建議另案規劃或由技術夥伴協助。</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
+                        <h3 class="text-xl font-bold text-primary border-b pb-2">A. 第一階段優先評估與試點工具</h3>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">1. ChatGPT / Gemini / Claude</h4>
+                            <p class="text-slate-700 mt-2 font-medium">主要用途：</p>
+                            <ul class="list-disc pl-6 text-slate-600 mt-1 space-y-1">
+                                <li>RFP 摘要與需求拆解</li><li>提案大綱整理</li><li>品牌故事與案例敘事</li><li>會議紀錄整理</li><li>SOP 草稿產出</li><li>內部知識問答</li><li>客戶溝通內容初稿</li>
+                            </ul>
+                            <p class="text-slate-700 mt-2 font-medium">建議角色：</p>
+                            <p class="text-slate-600 mt-1">核心文字與策略協作工具。這類工具適合用於提案前期思考、文件摘要、內容草稿、策略討論與內部知識整理。第一階段可先選定 1～2 個常見工作情境進行測試，例如 RFP 摘要、案例故事整理或會議摘要產出。</p>
+                        </div>
+                        <hr class="border-slate-100">
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">2. NotebookLM</h4>
+                            <p class="text-slate-700 mt-2 font-medium">主要用途：</p>
+                            <ul class="list-disc pl-6 text-slate-600 mt-1 space-y-1">
+                                <li>讀取公司案例、簡報、PDF 與專案資料</li><li>整理過往提案與客戶文件</li><li>建立案例知識庫與專案資料庫</li><li>進行問答式查詢</li><li>產出摘要、簡報前置內容與提案初稿</li><li>協助設計獎、品牌案例與內部教材的資料整理</li>
+                            </ul>
+                            <p class="text-slate-700 mt-2 font-medium">建議角色：</p>
+                            <p class="text-slate-600 mt-1">公司知識庫與案例研究助手。NotebookLM 特別適合卡爾吉特，因為展示設計公司通常累積大量 PDF、簡報、照片說明、過往提案、客戶需求與專案文件。它可作為第一階段的重要試點工具，協助將分散資料轉換為可查詢、可摘要、可重組的知識素材。<br>對 TONY 顧問而言，NotebookLM 也可作為顧問工作中的資料理解與內容萃取中樞，協助快速整理案例、提案邏輯與簡報素材。</p>
+                        </div>
+                        <hr class="border-slate-100">
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">3. Notion 或 Google Workspace</h4>
+                            <p class="text-slate-700 mt-2 font-medium">主要用途：</p>
+                            <ul class="list-disc pl-6 text-slate-600 mt-1 space-y-1">
+                                <li>專案資料庫</li><li>案例資料庫</li><li>任務管理</li><li>SOP 知識庫</li><li>提案素材庫</li><li>AI Prompt 模板庫</li><li>會議紀錄與工作追蹤</li>
+                            </ul>
+                            <p class="text-slate-700 mt-2 font-medium">建議角色：</p>
+                            <p class="text-slate-600 mt-1">知識管理與流程整理底座。若卡爾吉特內部已習慣使用 Google Drive、Google Docs、Google Sheets，可優先以 Google Workspace 作為第一階段資料整理與流程盤點工具，降低員工學習成本。Notion 則可作為第二層知識管理平台，用於建立案例庫、SOP 庫、提案素材庫與 Prompt 模板庫。是否導入 Notion，應視團隊接受度與資料管理需求再決定，不建議一開始強推。</p>
+                        </div>
+                        <hr class="border-slate-100">
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">4. NotebookLM / Gamma / Canva / PowerPoint Copilot</h4>
+                            <p class="text-slate-700 mt-2 font-medium">主要用途：</p>
+                            <ul class="list-disc pl-6 text-slate-600 mt-1 space-y-1">
+                                <li>提案簡報初稿</li><li>品牌簡報</li><li>案例包裝</li><li>內部報告視覺化</li><li>設計獎簡報整理</li><li>專案資料轉簡報架構</li><li>社群圖文與品牌延伸內容</li>
+                            </ul>
+                            <p class="text-slate-700 mt-2 font-medium">建議角色：</p>
+                            <p class="text-slate-600 mt-1">提案與簡報內容生成工具鏈。此類工具不應只被視為單一簡報工具，而應形成一條完整的提案與簡報工作流：NotebookLM 負責讀資料、抓重點、整理邏輯；Gamma 或 PowerPoint Copilot 負責產生簡報架構與初稿；Canva 負責視覺化、品牌包裝與社群延伸。</p>
+                            <p class="text-slate-600 mt-2">建議第一階段可選擇一個實際案例進行測試，例如：將過往案例資料整理成簡報大綱、將 RFP 需求轉成提案簡報架構、將代表案例轉成品牌簡報或設計獎敘事、將簡報內容延伸成社群貼文或對外介紹素材。</p>
+                            <table class="w-full text-sm mt-3 content-table text-left">
+                                <thead><tr><th class="w-1/4">工具</th><th>建議角色</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="font-bold text-slate-700">NotebookLM</td><td class="text-slate-600">資料理解、文件問答、案例摘要、提案前置整理</td></tr>
+                                    <tr><td class="font-bold text-slate-700">Gamma</td><td class="text-slate-600">快速生成簡報架構與提案初稿</td></tr>
+                                    <tr><td class="font-bold text-slate-700">PowerPoint Copilot</td><td class="text-slate-600">在既有 Office 流程中協助生成與修正簡報</td></tr>
+                                    <tr><td class="font-bold text-slate-700">Canva</td><td class="text-slate-600">視覺設計、品牌圖文、案例包裝、社群延伸</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <hr class="border-slate-100">
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">5. Otter / Fireflies / Google Meet 紀錄工具</h4>
+                            <p class="text-slate-700 mt-2 font-medium">主要用途：</p>
+                            <ul class="list-disc pl-6 text-slate-600 mt-1 space-y-1">
+                                <li>會議逐字稿</li><li>會議摘要</li><li>待辦事項整理</li><li>責任分工記錄</li><li>客戶需求紀錄</li><li>專案追蹤資料沉澱</li>
+                            </ul>
+                            <p class="text-slate-700 mt-2 font-medium">建議角色：</p>
+                            <p class="text-slate-600 mt-1">會議紀錄與決議追蹤工具。展示設計產業常有大量內部會議、客戶會議、現場討論與專案協調，若會議內容沒有被有效整理，容易造成資訊流失、責任不清與後續追蹤困難。第一階段可先測試會議紀錄工具，將會議內容轉換為：會議摘要、待辦清單、責任分工、風險提醒、下次追蹤事項。但正式使用前，仍應由專案負責人確認內容正確性。</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
+                        <h3 class="text-xl font-bold text-secondary border-b pb-2">B. 第二階段可評估導入工具</h3>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">1. Trello / Asana / ClickUp / Monday</h4>
+                            <p class="text-slate-700 mt-1"><strong>主要用途：</strong> 專案看板、任務追蹤、issue tracking、時程管理、責任分工、專案進度透明化。</p>
+                            <p class="text-slate-600 mt-1"><strong>建議導入方式：</strong> 這類工具適合用於專案管理與跨部門協作，但建議等第一階段完成專案流程盤點後，再決定適合哪一種工具。不建議一開始就導入過於複雜的平台，否則可能造成員工抗拒，甚至讓工具變成新的管理負擔。</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">2. LINE Bot</h4>
+                            <p class="text-slate-700 mt-1"><strong>主要用途：</strong> 專案進度回報、任務提醒、會議通知、表單填報、問題回報、簡易 reporting。</p>
+                            <p class="text-slate-600 mt-1"><strong>建議導入方式：</strong> LINE Bot 可作為專案追蹤與內部回報的輔助工具，但它不是第一步。第一步應先確認專案流程、回報節點、責任分工與資料格式。因此，第一階段可先做需求盤點與流程設計；若後續確認有導入價值，再另案進行技術建置與維護規劃。</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">3. Make / Zapier</h4>
+                            <p class="text-slate-700 mt-1"><strong>主要用途：</strong> 表單資料自動進資料庫、會議紀錄自動歸檔、客戶需求自動分類、任務通知自動化、reporting 自動生成、不同工具之間的資料串接。</p>
+                            <p class="text-slate-600 mt-1"><strong>建議導入方式：</strong> Make / Zapier 適合在流程穩定後導入。若在流程尚未釐清前就進行自動化，容易變成「自動化混亂」。建議第二階段再選擇 1～2 個明確流程進行自動化試點，例如：表單回報自動進 Google Sheet、會議紀錄自動歸檔、任務追蹤通知自動發送。</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">4. Airtable</h4>
+                            <p class="text-slate-700 mt-1"><strong>主要用途：</strong> 案例資料庫、客戶資料庫、提案素材庫、專案狀態追蹤、設計獎申請資料管理、圖文素材與標籤管理。</p>
+                            <p class="text-slate-600 mt-1"><strong>建議導入方式：</strong> 若卡爾吉特累積大量案例、照片、提案、客戶與素材資料，Airtable 會比一般試算表更具彈性。但 Airtable 的導入也需要資料結構設計、欄位規劃與使用規範，因此建議在第一階段完成案例分類與資料結構盤點後，再評估是否導入。</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
+                        <h3 class="text-xl font-bold text-slate-600 border-b pb-2">C. 暫時不建議一開始就導入之項目</h3>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">1. 複雜 AI Agent 系統</h4>
+                            <p class="text-slate-700 mt-1"><strong>暫緩原因：</strong> 在流程尚未整理清楚、資料結構尚未建立、員工使用習慣尚未形成前，過早導入複雜 AI Agent，容易只是把原本混亂的流程自動化。</p>
+                            <p class="text-slate-600 mt-1"><strong>建議：</strong> 可先從單一任務型 AI 助手開始，例如 RFP 摘要助手、案例整理助手、會議摘要助手、提案大綱助手。待流程成熟後，再評估是否發展進階 AI Agent。</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">2. 客製化大型系統</h4>
+                            <p class="text-slate-700 mt-1"><strong>暫緩原因：</strong> 第一階段仍處於診斷、流程盤點與小型試點階段，若太早投入客製化大型系統，容易發生需求不明、成本過高、使用率不足或後續維護困難的問題。</p>
+                            <p class="text-slate-600 mt-1"><strong>建議：</strong> 先用現有工具完成流程驗證，再決定是否需要客製化系統。</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">3. 全公司一次性 AI 平台導入</h4>
+                            <p class="text-slate-700 mt-1"><strong>暫緩原因：</strong> 員工接受度、流程成熟度、資料安全規範與內部使用情境尚未明確前，不建議一次性全面導入 AI 平台。</p>
+                            <p class="text-slate-600 mt-1"><strong>建議：</strong> 先選擇 1～2 個高價值、低風險的場景進行試點，例如 會議摘要、RFP 摘要、案例故事整理、提案大綱生成。待成效明確後，再逐步擴大應用範圍。</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <h3 class="text-xl font-bold text-primary border-b pb-2">D. 第一階段工具試點建議</h3>
+                        <p class="text-slate-700 mb-2">為避免工具導入過於發散，TONY 顧問建議第一階段可先選擇以下四類工作情境進行測試：</p>
+                        <table class="w-full text-sm text-left content-table">
+                            <thead><tr><th>試點情境</th><th>可測試工具</th><th>預期效益</th></tr></thead>
+                            <tbody class="text-slate-700">
+                                <tr><td class="font-bold">RFP 摘要與提案大綱</td><td>ChatGPT / NotebookLM</td><td>降低需求拆解時間，提高提案結構清晰度</td></tr>
+                                <tr><td class="font-bold">案例故事與品牌文案</td><td>ChatGPT / NotebookLM / Canva</td><td>將過往案例轉為可行銷、可提案、可曝光的內容資產</td></tr>
+                                <tr><td class="font-bold">會議紀錄與待辦追蹤</td><td>Google Meet / Otter / Fireflies / ChatGPT</td><td>減少資訊流失，提升責任分工與追蹤效率</td></tr>
+                                <tr><td class="font-bold">提案簡報與視覺化</td><td>NotebookLM / Gamma / PowerPoint Copilot / Canva</td><td>加速簡報初稿產出，提高案例包裝與溝通效率</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4 border-l-4 border-accent">
+                        <h3 class="text-xl font-bold text-slate-800">E. TONY 顧問角色定位說明</h3>
+                        <p class="text-slate-700">TONY 顧問在第一階段的角色，並非負責所有工具的完整導入、教育訓練、技術建置或系統維護，而是協助卡爾吉特：</p>
+                        <ul class="list-disc pl-6 text-slate-700 space-y-1">
+                            <li>釐清哪些工作流程最需要被改善。</li>
+                            <li>判斷哪些 AI 工具與數位工具適合進行試點。</li>
+                            <li>設計工具使用情境與初步工作流程。</li>
+                            <li>協助建立工具使用的基本規範與風險提醒。</li>
+                            <li>評估是否需要第二階段專案化導入或技術夥伴協作。</li>
+                        </ul>
+                        <p class="text-lg font-bold text-primary mt-4">第一階段的核心不是「導入最多工具」，而是找出最值得被 AI 放大的工作流程。<br>工具只是手段，工作流才是核心。</p>
+                    </div>
+                </div>
+
+                <!-- 內容 5：交付與判斷 (完整原文) -->
+                <div id="tab-judgment" class="tab-content space-y-10">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <h2 class="text-2xl font-bold text-slate-800">五～七、交付物、提問與最終判斷</h2>
+                        <button onclick="exportSectionToWord('tab-judgment', 'TONY顧問_交付物與最終判斷')" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded text-sm font-medium transition flex items-center"><i class="fa-solid fa-file-word text-blue-600 mr-2"></i>匯出</button>
+                    </div>
+
+                    <!-- 五 -->
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold text-primary">五、TONY 顧問建議第一階段做的 6 個交付物</h3>
+                        <p class="text-slate-700">這六個交付物能展現 TONY 顧問價值，也不會變成無限執行。</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-white border border-slate-200 p-4 rounded shadow-sm">
+                                <h4 class="font-bold text-slate-800">1. 卡爾吉特品牌定位初步診斷表</h4>
+                                <p class="text-slate-600 text-sm mt-2"><strong>內容：</strong><br>公司核心價值、服務優勢、代表客戶、代表案例、競爭差異、市場敘事方向</p>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-4 rounded shadow-sm">
+                                <h4 class="font-bold text-slate-800">2. 代表案例故事模板</h4>
+                                <p class="text-slate-600 text-sm mt-2"><strong>內容：</strong><br>專案背景、客戶挑戰、設計策略、執行亮點、成果價值<br>可用於官網／社群／提案／獎項的版本</p>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-4 rounded shadow-sm">
+                                <h4 class="font-bold text-slate-800">3. RFP 分析與提案架構卡</h4>
+                                <p class="text-slate-600 text-sm mt-2"><strong>內容：</strong><br>客戶需求、評選重點、隱藏風險、必備資料、可用案例、提案主張、簡報大綱</p>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-4 rounded shadow-sm">
+                                <h4 class="font-bold text-slate-800">4. 專案 workflow 初版流程圖</h4>
+                                <p class="text-slate-600 text-sm mt-2"><strong>內容：</strong><br>接案、需求確認、場勘、提案、設計發展、執行協調、問題追蹤、驗收、結案回顧、案例入庫</p>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-4 rounded shadow-sm">
+                                <h4 class="font-bold text-slate-800">5. AI 應用場景清單</h4>
+                                <p class="text-slate-600 text-sm mt-2"><strong>內容：</strong><br>部門／流程、AI 可協助任務、工具、風險提醒<br>提案: RFP 摘要、簡報大綱 (ChatGPT/Gemini) 不可直接對外使用<br>品牌: 案例故事、社群文案 (ChatGPT/Canva) 需確認語氣與事實<br>專案管理: 會議摘要、待辦追蹤 (Otter/ChatGPT) 需人工確認責任人<br>知識管理: 文件摘要、分類標籤 (NotebookLM) 資料權限要控管<br>簡報: 初稿與視覺架構 (Gamma/Canva) 設計感仍需人工修正</p>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-4 rounded shadow-sm">
+                                <h4 class="font-bold text-slate-800">6. AI 使用規範草案</h4>
+                                <p class="text-slate-600 text-sm mt-2"><strong>內容：</strong><br>哪些資料可以丟 AI、哪些資料不能丟 AI、AI 輸出如何審核、對外內容誰確認、客戶資料如何保護、員工如何留下使用紀錄</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 六 -->
+                    <div class="space-y-4 pt-6 border-t border-slate-200">
+                        <h3 class="text-xl font-bold text-primary">六、第一場會議應問卡爾吉特的 12 個問題</h3>
+                        <p class="text-slate-700">這些問題可以幫 TONY 顧問快速摸清卡爾吉特的真實痛點。</p>
+                        
+                        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                            <div class="p-4 border-b border-slate-100">
+                                <p class="font-bold text-slate-800 mb-2">品牌面</p>
+                                <ul class="list-disc pl-6 text-slate-700 space-y-1">
+                                    <li>卡爾吉特現在最希望市場怎麼理解你們？</li>
+                                    <li>目前最有代表性的 3 個案例是哪幾個？</li>
+                                    <li>你們覺得公司最強的能力是設計、執行、整合、服務，還是客戶關係？</li>
+                                </ul>
+                            </div>
+                            <div class="p-4 border-b border-slate-100 bg-slate-50">
+                                <p class="font-bold text-slate-800 mb-2">提案面</p>
+                                <ul class="list-disc pl-6 text-slate-700 space-y-1">
+                                    <li>現在提案最花時間的是哪一段？</li>
+                                    <li>RFP 進來後，誰負責拆解與判斷？</li>
+                                    <li>過去得標與未得標的原因，有沒有整理過？</li>
+                                </ul>
+                            </div>
+                            <div class="p-4 border-b border-slate-100">
+                                <p class="font-bold text-slate-800 mb-2">流程面</p>
+                                <ul class="list-disc pl-6 text-slate-700 space-y-1">
+                                    <li>目前專案最容易卡關的是哪個階段？</li>
+                                    <li>問題通常是怎麼被記錄與追蹤的？</li>
+                                    <li>老闆最想即時掌握的是進度、成本、品質，還是客戶狀況？</li>
+                                </ul>
+                            </div>
+                            <div class="p-4 border-b border-slate-100 bg-slate-50">
+                                <p class="font-bold text-slate-800 mb-2">知識管理面</p>
+                                <ul class="list-disc pl-6 text-slate-700 space-y-1">
+                                    <li>過去案例、簡報、照片、圖面、報價、結案資料目前放在哪裡？</li>
+                                    <li>新人要學會公司流程，大概需要多久？</li>
+                                </ul>
+                            </div>
+                            <div class="p-4">
+                                <p class="font-bold text-slate-800 mb-2">AI 導入面</p>
+                                <ul class="list-disc pl-6 text-slate-700 space-y-1">
+                                    <li>卡爾吉特最希望 AI 先解決哪一件事：提案、簡報、資料整理、會議紀錄、品牌內容，還是專案管理？</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 七 -->
+                    <div class="space-y-4 pt-6 border-t border-slate-200">
+                        <h3 class="text-2xl font-bold text-accent">七、TONY 顧問對這個案子的真正判斷</h3>
+                        <div class="bg-dark text-white rounded-xl p-8 shadow-lg text-lg leading-relaxed space-y-6">
+                            <p>卡爾吉特現在最需要的，不是「上一堂 AI 課」，而是：<br>
+                            <strong class="text-accent text-xl">把公司多年累積的設計實力，轉成品牌資產、提案系統、專案流程、知識庫與 AI 協作能力。</strong></p>
+                            
+                            <p>所以這個案子可以分成三句話：</p>
+                            
+                            <div class="space-y-4 pl-4 border-l-4 border-accent">
+                                <div>
+                                    <strong class="text-white">卡爾吉特的痛點</strong>
+                                    <p class="text-slate-300 text-base">作品有、經驗有、專案有，但品牌敘事、流程標準、知識沉澱與 AI 協作尚未系統化。</p>
+                                </div>
+                                <div>
+                                    <strong class="text-white">卡爾吉特的需求</strong>
+                                    <p class="text-slate-300 text-base">需要有人協助把設計公司從經驗型管理，逐步轉成流程型、知識型、AI 協作型組織。</p>
+                                </div>
+                                <div>
+                                    <strong class="text-white">TONY 顧問的切入點</strong>
+                                    <p class="text-slate-300 text-base">TONY 顧問不是去教 AI，而是去幫卡爾吉特建立「品牌 × 提案 × 流程 × AI」的轉型框架。</p>
+                                </div>
+                            </div>
+                            
+                            <p>這個定位非常適合 TONY 顧問。<br>用一句顧問式語言來說：</p>
+                            <p class="text-2xl font-bold border-b-2 border-secondary inline-block pb-1">
+                                卡爾吉特真正要做的，不是導入 AI 工具，而是導入一套讓公司經驗可複製、專案可追蹤、案例可行銷、知識可再利用的工作系統。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 系統：6大 AI 任務生成器 -->
+                <div id="tab-ai-tasks" class="tab-content space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-accent flex items-center">
+                                <span class="bg-accent/10 text-accent p-2 rounded-lg mr-3"><i class="fa-solid fa-wand-magic-sparkles"></i></span> 
+                                [系統] 6 大 AI 任務分析生成器
+                            </h2>
+                            <p class="text-slate-600 mt-2 text-sm">支援多檔案上傳解析 (Word/Excel/PDF/圖檔)。填寫表單後，AI 將以 <strong>TONY 顧問口吻</strong> 進行專家優化產出報告。</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div class="bg-white border-2 border-slate-200 hover:border-accent rounded-xl p-6 shadow-sm transition group flex flex-col relative overflow-hidden">
+                            <div class="absolute -right-4 -top-4 text-slate-100 group-hover:text-orange-50 transition-colors duration-500 text-8xl z-0"><i class="fa-solid fa-copyright"></i></div>
+                            <div class="relative z-10 flex flex-col h-full">
+                                <h3 class="text-lg font-bold text-slate-800 mb-2">1. 品牌定位診斷表</h3>
+                                <div class="mt-auto space-y-2">
+                                    <button onclick="openTaskForm('brand_positioning', '品牌定位初步診斷表')" class="w-full bg-slate-100 group-hover:bg-accent group-hover:text-white text-slate-700 py-2 rounded font-medium transition flex items-center justify-center gap-2">填寫表單產出 <i class="fa-solid fa-pen-to-square"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 hover:border-accent rounded-xl p-6 shadow-sm transition group flex flex-col relative overflow-hidden">
+                            <div class="absolute -right-4 -top-4 text-slate-100 group-hover:text-orange-50 transition-colors duration-500 text-8xl z-0"><i class="fa-solid fa-book-open"></i></div>
+                            <div class="relative z-10 flex flex-col h-full">
+                                <h3 class="text-lg font-bold text-slate-800 mb-2">2. 代表案例故事模板</h3>
+                                <div class="mt-auto space-y-2">
+                                    <button onclick="openTaskForm('case_study', '代表案例故事模板')" class="w-full bg-slate-100 group-hover:bg-accent group-hover:text-white text-slate-700 py-2 rounded font-medium transition flex items-center justify-center gap-2">填寫表單產出 <i class="fa-solid fa-pen-to-square"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 hover:border-accent rounded-xl p-6 shadow-sm transition group flex flex-col relative overflow-hidden">
+                            <div class="absolute -right-4 -top-4 text-slate-100 group-hover:text-orange-50 transition-colors duration-500 text-8xl z-0"><i class="fa-solid fa-file-invoice"></i></div>
+                            <div class="relative z-10 flex flex-col h-full">
+                                <h3 class="text-lg font-bold text-slate-800 mb-2">3. RFP 需求與提案架構</h3>
+                                <div class="mt-auto space-y-2">
+                                    <button onclick="openTaskForm('rfp_analysis', 'RFP 需求拆解與提案架構')" class="w-full bg-slate-100 group-hover:bg-accent group-hover:text-white text-slate-700 py-2 rounded font-medium transition flex items-center justify-center gap-2">填寫表單產出 <i class="fa-solid fa-pen-to-square"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 hover:border-accent rounded-xl p-6 shadow-sm transition group flex flex-col relative overflow-hidden">
+                            <div class="absolute -right-4 -top-4 text-slate-100 group-hover:text-orange-50 transition-colors duration-500 text-8xl z-0"><i class="fa-solid fa-network-wired"></i></div>
+                            <div class="relative z-10 flex flex-col h-full">
+                                <h3 class="text-lg font-bold text-slate-800 mb-2">4. 專案 workflow 流程</h3>
+                                <div class="mt-auto space-y-2">
+                                    <button onclick="openTaskForm('workflow_design', '專案 workflow 初版流程建議')" class="w-full bg-slate-100 group-hover:bg-accent group-hover:text-white text-slate-700 py-2 rounded font-medium transition flex items-center justify-center gap-2">填寫表單產出 <i class="fa-solid fa-pen-to-square"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 hover:border-accent rounded-xl p-6 shadow-sm transition group flex flex-col relative overflow-hidden">
+                            <div class="absolute -right-4 -top-4 text-slate-100 group-hover:text-orange-50 transition-colors duration-500 text-8xl z-0"><i class="fa-solid fa-microchip"></i></div>
+                            <div class="relative z-10 flex flex-col h-full">
+                                <h3 class="text-lg font-bold text-slate-800 mb-2">5. AI 應用場景清單</h3>
+                                <div class="mt-auto space-y-2">
+                                    <button onclick="openTaskForm('ai_scenarios', '各部門 AI 應用場景清單')" class="w-full bg-slate-100 group-hover:bg-accent group-hover:text-white text-slate-700 py-2 rounded font-medium transition flex items-center justify-center gap-2">填寫表單產出 <i class="fa-solid fa-pen-to-square"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 hover:border-accent rounded-xl p-6 shadow-sm transition group flex flex-col relative overflow-hidden">
+                            <div class="absolute -right-4 -top-4 text-slate-100 group-hover:text-orange-50 transition-colors duration-500 text-8xl z-0"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="relative z-10 flex flex-col h-full">
+                                <h3 class="text-lg font-bold text-slate-800 mb-2">6. AI 使用規範草案</h3>
+                                <div class="mt-auto space-y-2">
+                                    <button onclick="openTaskForm('ai_guidelines', 'AI 協作應用規範草案')" class="w-full bg-slate-100 group-hover:bg-accent group-hover:text-white text-slate-700 py-2 rounded font-medium transition flex items-center justify-center gap-2">填寫表單產出 <i class="fa-solid fa-pen-to-square"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 系統：啟動會議診斷系統 -->
+                <div id="tab-kickoff" class="tab-content space-y-6">
+                    <!-- Google Drive 連線與 OAuth 設定區 -->
+                    <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 space-y-4 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-success"></div>
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div class="flex items-center gap-4">
+                                <div class="bg-slate-100 p-3 rounded-full text-2xl text-slate-400 transition-colors duration-300" id="driveIconBg"><i class="fa-brands fa-google-drive" id="driveIcon"></i></div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-lg">Google Drive 雲端安全授權 (OAuth 2.0)</h3>
+                                    <p class="text-sm text-slate-500" id="driveStatusText">請輸入 Client ID 進行授權，確保報告能直接存入您的雲端硬碟。</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-slate-50 p-4 rounded border border-slate-200 flex flex-col md:flex-row gap-3 items-center" id="oauthSetupArea">
+                            <input type="text" id="clientIdInput" placeholder="請貼上您的 Google OAuth Client ID..." class="w-full px-3 py-2 border border-slate-300 rounded text-sm focus:outline-none focus:border-success">
+                            <button id="btnConnectDrive" onclick="simulateDriveConnection()" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2 rounded font-medium transition whitespace-nowrap shadow-sm flex items-center gap-2"><i class="fa-solid fa-link"></i> 進行雲端授權</button>
+                        </div>
+
+                        <!-- 隱藏的資料夾 ID 設定區 -->
+                        <div id="folderIdArea" class="hidden bg-emerald-50 p-4 rounded border border-emerald-200 flex flex-col gap-2 mt-4 transition-all">
+                            <label class="text-sm font-bold text-success flex items-center gap-2"><i class="fa-solid fa-folder-open"></i> 指定儲存目標資料夾 (選填)</label>
+                            <p class="text-xs text-slate-600 mb-1">請貼上 Google Drive 資料夾的網址 (URL) 或 ID，報告將自動存入該處。若留空則存於根目錄。</p>
+                            <div class="flex gap-2">
+                                <input type="text" id="folderIdInput" placeholder="例如: https://drive.google.com/drive/folders/1aBcD2eFg..." class="w-full px-3 py-2 border border-emerald-300 rounded text-sm focus:outline-none focus:border-success focus:ring-1 focus:ring-success">
+                                <button onclick="saveFolderId()" class="bg-success hover:bg-emerald-600 text-white px-4 py-2 rounded text-sm font-medium transition whitespace-nowrap shadow-sm">套用設定</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-5">
+                        <h2 class="text-xl font-bold text-success flex items-center mb-2"><i class="fa-solid fa-clipboard-user mr-2"></i> [系統] 啟動會議：12 題關鍵診斷系統</h2>
+                        <p class="text-slate-600 text-sm leading-relaxed">請將卡爾吉特 Kick-off 訪談內容輸入以下欄位。系統將針對 12 題分別給予深度診斷與解法，並彙整出 TONY 顧問的階段性行動方案。</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-slate-100 border-b border-slate-100">
+                            <!-- 品牌面 -->
+                            <div class="p-6">
+                                <h3 class="font-bold text-primary text-lg mb-4 flex items-center"><i class="fa-solid fa-medal mr-2"></i> 品牌面</h3>
+                                <div class="space-y-4">
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">1. 最希望市場怎麼理解卡爾吉特？</label><textarea id="k-q1" placeholder="範例：希望被視為高端整合設計顧問，而非單純的工程承包商..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">2. 目前最有代表性的 3 個案例是哪幾個？</label><textarea id="k-q2" placeholder="範例：A大型博物館常設展、B品牌企業形象館、C國際設計展主場館..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">3. 公司最強能力是設計/執行/整合/服務/客戶關係？</label><textarea id="k-q3" placeholder="範例：我們認為是『全流程整合』與『突發狀況解決能力』..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                </div>
+                            </div>
+                            <!-- 提案面 -->
+                            <div class="p-6">
+                                <h3 class="font-bold text-secondary text-lg mb-4 flex items-center"><i class="fa-solid fa-file-contract mr-2"></i> 提案面</h3>
+                                <div class="space-y-4">
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">4. 現在提案最花時間的是哪一段？</label><textarea id="k-q4" placeholder="範例：重新梳理客戶的 RFP 需求，以及生出有說服力的視覺排版..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">5. RFP 進來後，誰負責拆解與判斷？</label><textarea id="k-q5" placeholder="範例：目前都是老闆或資深總監親自看，沒有標準過濾清單..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">6. 過去得標與未得標的原因，有沒有整理過？</label><textarea id="k-q6" placeholder="範例：沒有系統化紀錄，大多憑感覺知道是價格或風格問題..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-slate-100 border-b border-slate-100">
+                            <!-- 流程面 -->
+                            <div class="p-6">
+                                <h3 class="font-bold text-amber-500 text-lg mb-4 flex items-center"><i class="fa-solid fa-chart-line mr-2"></i> 流程面</h3>
+                                <div class="space-y-4">
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">7. 目前專案最容易卡關的是哪個階段？</label><textarea id="k-q7" placeholder="範例：設計部與工程部交接時，常有規格與現場認知的落差..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">8. 問題通常是怎麼被記錄與追蹤的？</label><textarea id="k-q8" placeholder="範例：散落在無數個 LINE 群組裡，常常翻不到決議..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">9. 老闆最想即時掌握的是進度/成本/品質/客戶狀況？</label><textarea id="k-q9" placeholder="範例：最怕成本超支與嚴重時程延宕，但往往最後一刻才知道..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                </div>
+                            </div>
+                            <!-- 知識與AI面 -->
+                            <div class="p-6">
+                                <h3 class="font-bold text-purple-500 text-lg mb-4 flex items-center"><i class="fa-solid fa-database mr-2"></i> 知識與 AI 面</h3>
+                                <div class="space-y-4">
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">10. 過去案例、報價、結案資料目前放在哪裡？</label><textarea id="k-q10" placeholder="範例：公司 NAS 裡，但每個人命名規則不同，很難搜尋..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">11. 新人要學會公司流程，大概需要多久？</label><textarea id="k-q11" placeholder="範例：大約半年到一年，幾乎都是師徒制帶出來的..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                    <div><label class="block text-sm font-bold text-slate-700 mb-1">12. 最希望 AI 先解決哪一件事？</label><textarea id="k-q12" placeholder="範例：希望 AI 幫忙整理會議紀錄、產出提案大綱與初步企劃..." rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-success outline-none custom-scrollbar"></textarea></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-6 bg-slate-50 flex justify-end gap-4">
+                            <button onclick="clearKickoffForm()" class="px-5 py-3 text-slate-600 hover:bg-slate-200 rounded font-medium transition">清空表單</button>
+                            <button onclick="generateKickoffReport()" class="bg-success hover:bg-emerald-600 text-white px-8 py-3 rounded shadow-md font-bold text-lg transition flex items-center gap-2 transform hover:scale-105">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> 產出 TONY 顧問診斷方案
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="kickoffReportContainer" class="hidden mt-8 bg-white rounded-xl shadow-xl border-t-8 border-t-success p-8 relative">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b pb-4 gap-4">
+                            <h2 class="text-2xl font-bold text-slate-800"><i class="fa-solid fa-file-signature text-success mr-2"></i> 啟動會議：關鍵深度診斷報告</h2>
+                            <div class="flex gap-2 w-full sm:w-auto">
+                                <button onclick="exportSectionToWord('kickoffReportContent', 'TONY顧問_啟動會議診斷')" class="bg-primary hover:bg-blue-800 text-white px-4 py-2 rounded shadow-sm font-medium transition flex items-center gap-2 flex-1 justify-center">
+                                    <i class="fa-solid fa-file-word"></i> 匯出 Word
+                                </button>
+                                <button onclick="simulateDriveSync('TONY顧問_啟動會議診斷報告', this, document.getElementById('kickoffReportContent').innerHTML)" class="bg-success hover:bg-emerald-600 text-white px-4 py-2 rounded shadow-sm font-medium transition flex items-center gap-2 flex-1 justify-center">
+                                    <i class="fa-brands fa-google-drive"></i> 儲存至雲端
+                                </button>
+                            </div>
+                        </div>
+                        <div id="kickoffReportContent" class="text-slate-700 leading-relaxed space-y-4"></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- AI 任務專用模態框 -->
+    <div id="aiModal" class="fixed inset-0 bg-slate-900/60 hidden z-[100] flex items-center justify-center p-4 backdrop-blur-sm opacity-0 transition-opacity">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[95vh]">
+            <div class="bg-dark text-white px-6 py-4 flex justify-between items-center">
+                <h3 id="modalTitle" class="font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-robot text-accent"></i> <span>TONY 顧問系統</span></h3>
+                <button onclick="closeModal()" class="text-slate-300 hover:text-white transition text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="modalBody" class="p-6 overflow-y-auto custom-scrollbar flex-grow bg-slate-50 relative"></div>
+            <div id="modalFooter" class="bg-white border-t px-6 py-4 flex justify-end gap-3 hidden">
+                <button onclick="closeModal()" class="px-5 py-2 rounded text-slate-600 hover:bg-slate-100 font-medium transition">取消</button>
+                <button id="modalActionBtn" class="bg-primary hover:bg-blue-800 text-white px-6 py-2 rounded shadow transition font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> 產出專業報告
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 圖片全螢幕檢視器 (支援縮放與拖曳) -->
+    <div id="imageViewer" class="fixed inset-0 z-[10000] bg-black/90 hidden flex items-center justify-center">
+        <button onclick="closeImageViewer()" class="absolute top-4 right-6 text-white text-4xl hover:text-gray-300 z-50 transition">&times;</button>
+        <div class="absolute top-4 left-6 text-white text-sm bg-black/50 px-4 py-2 rounded-lg z-50 flex items-center gap-3">
+            <span><i class="fa-solid fa-magnifying-glass"></i> 滑鼠滾輪：放大/縮小</span>
+            <span><i class="fa-solid fa-hand"></i> 按住滑鼠：拖曳平移</span>
+        </div>
+        <div id="imageContainer" class="w-full h-full overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing" 
+             onmousedown="startDrag(event)" onmousemove="dragImage(event)" onmouseup="endDrag()" onmouseleave="endDrag()" onwheel="zoomImage(event)">
+            <img id="fullscreenImg" src="" class="max-w-full max-h-full object-contain transition-transform duration-75 origin-center pointer-events-none" style="transform: scale(1) translate(0px, 0px);">
+        </div>
+    </div>
+
+    <!-- TONY 顧問 AI 助理 -->
+    <div id="chatWidget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+        <div id="chatbox-container" class="bg-white rounded-xl shadow-2xl border border-slate-200 mb-4 hidden flex-col">
+            <div class="bg-gradient-to-r from-primary to-secondary text-white px-4 py-3 flex justify-between items-center" id="chatHeader">
+                <div class="flex items-center gap-2">
+                    <img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" class="w-9 h-9 rounded-full border-2 border-white/50 object-cover">
+                    <div>
+                        <div class="font-bold text-sm tracking-wide">TONY 顧問 AI 助理</div>
+                        <div class="text-[10px] text-blue-100 flex items-center"><i class="fa-solid fa-circle text-green-400 text-[8px] mr-1"></i> 上下文與聯網知識分析中</div>
+                    </div>
+                </div>
+                <div class="flex gap-3 items-center">
+                    <button onclick="toggleChatFontSize()" title="切換字體大小" class="text-white/80 hover:text-white transition"><i class="fa-solid fa-font"></i></button>
+                    <button onclick="exportChatToWord()" title="匯出對話為 Word" class="text-white/80 hover:text-white transition"><i class="fa-solid fa-file-word"></i></button>
+                    <button onclick="toggleChat()" class="text-white/80 hover:text-white transition"><i class="fa-solid fa-minus"></i></button>
+                </div>
+            </div>
+            
+            <div id="chatMessages" class="flex-grow p-4 overflow-y-auto custom-scrollbar bg-slate-50 space-y-4 flex flex-col">
+                <div class="flex items-start gap-2 max-w-[85%]">
+                    <img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" class="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-1 shadow-sm">
+                    <div class="bg-white border border-slate-200 text-slate-700 px-3 py-2 rounded-2xl rounded-tl-none shadow-sm text-sm chat-bubble-text">您好，我是 TONY 顧問！您可以點擊下方 📎 傳送檔案給我，我會結合最新 AI 趨勢為您提供顧問解答！</div>
+                </div>
+            </div>
+            
+            <div id="chatAttachmentPreview" class="hidden px-4 py-2 bg-slate-100 border-t border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+                <span id="chatFileName" class="truncate max-w-[200px]"><i class="fa-solid fa-file mr-1"></i> 檔案名稱</span>
+                <button onclick="clearChatAttachment()" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="border-t border-slate-200 p-3 bg-white">
+                <div class="flex items-center gap-2 relative">
+                    <label class="cursor-pointer text-slate-400 hover:text-primary transition p-2">
+                        <i class="fa-solid fa-paperclip text-lg"></i>
+                        <input type="file" id="chatFileInput" class="hidden" onchange="handleChatFileSelect(event)">
+                    </label>
+                    <textarea id="chatInput" rows="1" placeholder="輸入問題... (按 Enter 發送)" class="w-full bg-slate-100 border-none rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary custom-scrollbar resize-none overflow-hidden leading-5 chat-bubble-text" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendMessage();}"></textarea>
+                    <button onclick="sendMessage()" class="bg-accent hover:bg-orange-600 text-white w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition shadow-md"><i class="fa-solid fa-paper-plane pl-1"></i></button>
+                </div>
+            </div>
+        </div>
+        <button id="chatFabBtn" onclick="toggleChat()" class="bg-dark hover:bg-primary text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all transform hover:scale-105 border-2 border-accent relative">
+            <i class="fa-solid fa-comments text-2xl"></i>
+            <span class="absolute -top-1 -right-1 flex h-4 w-4">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-4 w-4 bg-accent text-[8px] font-bold items-center justify-center text-white">1</span>
+            </span>
+        </button>
+    </div>
+
+    <!-- 腳本邏輯區 -->
+    <script>
+        // --- 狀態變數 ---
+        let globalApiKey = '';
+        let isDriveConnected = false;
+        let driveToken = null;
+        let targetFolderId = '';
+        
+        let chatContextArray = [];
+        let chatExportHtml = [];
+        let pendingChatFileContent = null;
+        
+        let currentChatFontSizeIndex = 0;
+        const chatFontSizes = ['text-sm', 'text-base', 'text-lg'];
+
+        const TONY_PERSONA = `你現在是 TONY 顧問（楊文澤老師），資深數位行銷科技顧問與生成式AI導師。你的回答必須充滿智慧、專業、且具備系統性邏輯。請一律使用繁體中文，善用 Markdown 標籤與列點。若是針對問題，請先進行專家優化，再直接以 TONY 顧問的口吻產出專業報告。`;
+
+        // --- 初始化與 API Key ---
+        window.onload = () => {
+            const savedKey = localStorage.getItem('gemini_api_key');
+            if (savedKey) { document.getElementById('apiKeyInput').value = savedKey; }
+            const savedFolderId = localStorage.getItem('google_drive_folder_id');
+            if (savedFolderId) { document.getElementById('folderIdInput').value = savedFolderId; targetFolderId = savedFolderId; }
+        };
+
+        function toggleKeyVisibility() {
+            const input = document.getElementById('apiKeyInput');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') { input.type = 'text'; icon.classList.replace('fa-eye', 'fa-eye-slash'); } 
+            else { input.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
+        }
+
+        function saveApiKey() {
+            const inputVal = document.getElementById('apiKeyInput').value.trim();
+            if(!inputVal) { alert('請貼上 API Key'); return; }
+            globalApiKey = inputVal;
+            localStorage.setItem('gemini_api_key', inputVal);
+            document.getElementById('apiStatus').innerHTML = '<i class="fa-solid fa-circle-check text-green-400"></i> 已連線';
+            document.getElementById('apiStatus').className = 'text-green-400 font-bold';
+            document.getElementById('apiKeyInput').type = 'password';
+            showToast('API Key 已套用並記憶，TONY 顧問系統解鎖！');
+        }
+
+        function showToast(msg, isSuccess = true) {
+            const toast = document.createElement('div');
+            const colorClass = isSuccess ? 'border-accent text-white' : 'border-red-500 text-white bg-red-900';
+            const icon = isSuccess ? 'fa-check text-accent' : 'fa-triangle-exclamation text-red-500';
+            toast.className = `fixed top-20 right-4 bg-dark border-l-4 ${colorClass} px-6 py-3 rounded shadow-lg z-[1000] transition-opacity duration-500 text-sm font-medium`;
+            toast.innerHTML = `<i class="fa-solid ${icon} mr-2"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 3000);
+        }
+
+        // --- UI 切換與名詞解析 ---
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('active', 'text-primary', 'text-accent', 'text-success', 'bg-accent/10', 'bg-emerald-50', 'border-x', 'border-t', 'border-emerald-100', 'border-accent/20');
+                if(!el.querySelector('i.fa-wand-magic-sparkles') && !el.querySelector('i.fa-google-drive')) el.classList.add('text-slate-500');
+            });
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+            if(tabId === 'tab-ai-tasks') btnElement.classList.add('text-accent', 'bg-accent/10', 'border-x', 'border-t', 'border-accent/20');
+            else if (tabId === 'tab-kickoff') btnElement.classList.add('text-success', 'bg-emerald-50', 'border-x', 'border-t', 'border-emerald-100');
+            else btnElement.classList.add('text-primary');
+        }
+
+        async function explainTerm(term) {
+            openModal(`名詞解析：${term}`, `<div class="text-center py-8"><i class="fa-solid fa-spinner fa-spin text-3xl text-primary mb-2"></i></div>`);
+            document.getElementById('modalFooter').classList.add('hidden');
+            try {
+                const answer = await advancedCallGemini(`請用 TONY 顧問的口吻，簡短解釋「${term}」在數位轉型與專案管理上的意義。字數150字內。`, TONY_PERSONA);
+                document.getElementById('modalBody').innerHTML = `<div class="bg-white p-5 rounded-lg border-l-4 border-accent shadow-sm flex gap-4 items-start"><img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" class="w-12 h-12 rounded-full object-cover shadow-sm"><div class="flex-1"><h4 class="font-bold text-lg text-primary mb-2">${term}</h4><p class="text-sm text-slate-700 leading-relaxed">${answer.replace(/\*\*(.*?)\*\*/g, '<strong class="text-accent">$1</strong>')}</p></div></div>`;
+            } catch(e) { document.getElementById('modalBody').innerHTML = `<div class="text-red-500 p-4 bg-red-50 rounded">解析失敗：${e.message}</div>`; }
+        }
+
+        // --- Word 匯出與檔案解析 ---
+        function exportToWordHelper(htmlContent, filename) {
+            const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>body { font-family: '微軟正黑體', sans-serif; line-height: 1.6; color: #333; } h1, h2, h3 { color: #1e3a8a; margin-top: 20px; margin-bottom: 10px; } table { border-collapse: collapse; width: 100%; border: 1px solid #e2e8f0; } th, td { border: 1px solid #e2e8f0; padding: 10px; } th { background-color: #f1f5f9; font-weight: bold;} ul { padding-left: 20px; }</style></head><body><h1 style="text-align:center; color:#1e3a8a; border-bottom:2px solid #1e3a8a; padding-bottom:10px;">${filename}</h1>`;
+            const footer = "</body></html>";
+            let processedHtml = htmlContent.replace(/<button[^>]*>.*?<\/button>/gi, '').replace(/class="[^"]*border-l-4[^"]*"/gi, 'style="border-left: 4px solid #1e3a8a; padding: 15px; background-color: #f8fafc; margin-bottom: 15px;"');
+            const blob = new Blob(['\ufeff', header + processedHtml + footer], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `${filename}.doc`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); window.URL.revokeObjectURL(url);
+        }
+        function exportSectionToWord(elementId, title) { exportToWordHelper(document.getElementById(elementId).innerHTML, title); }
+
+        async function parseFileContent(file) {
+            return new Promise((resolve) => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                const reader = new FileReader();
+                
+                if (['jpg', 'jpeg', 'png', 'webp', 'pdf', 'mp3', 'wav'].includes(ext)) {
+                    // 轉為 base64 讓 Gemini 讀取 inlineData
+                    reader.onload = (e) => resolve({ type: 'inline', mimeType: file.type || 'application/octet-stream', data: e.target.result.split(',')[1] });
+                    reader.readAsDataURL(file);
+                } else if (ext === 'docx') {
+                    reader.onload = function(e) {
+                        mammoth.extractRawText({arrayBuffer: e.target.result})
+                            .then(result => resolve({ type: 'text', text: `[附加檔案 ${file.name} 內容]:\n${result.value}` }))
+                            .catch(() => resolve({ type: 'text', text: `[解析失敗: ${file.name}]` }));
+                    };
+                    reader.readAsArrayBuffer(file);
+                } else if (ext === 'xlsx' || ext === 'xls') {
+                    reader.onload = function(e) {
+                        try {
+                            const workbook = XLSX.read(new Uint8Array(e.target.result), {type: 'array'});
+                            const csv = XLSX.utils.sheet_to_csv(workbook.Sheets[workbook.SheetNames[0]]);
+                            resolve({ type: 'text', text: `[附加表格 ${file.name} 內容]:\n${csv}` });
+                        } catch(err) { resolve({ type: 'text', text: `[解析失敗: ${file.name}]` }); }
+                    };
+                    reader.readAsArrayBuffer(file);
+                } else {
+                    reader.onload = (e) => resolve({ type: 'text', text: `[附加檔案 ${file.name} 內容]:\n${e.target.result}` });
+                    reader.readAsText(file);
+                }
+            });
+        }
+
+        async function advancedCallGemini(prompt, systemInstruction, fileParts = []) {
+            if(!globalApiKey) throw new Error("請先在頂部輸入 API Key！");
+            try {
+                // 解放 4096 Tokens 上限，確保大份量文件產出完整
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${globalApiKey}`;
+                let finalParts = [{ text: prompt }];
+                
+                for(let fileObj of fileParts) {
+                    if(fileObj.type === 'text') finalParts.push({ text: fileObj.text });
+                    else if(fileObj.type === 'inline') finalParts.push({ inlineData: { mimeType: fileObj.mimeType, data: fileObj.data } });
+                }
+
+                const payload = {
+                    contents: [{ parts: finalParts }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] },
+                    generationConfig: { maxOutputTokens: 4096 }
+                };
+                
+                const response = await fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+                const data = await response.json();
+                if(data.error) throw new Error(data.error.message);
+                return data.candidates[0].content.parts[0].text;
+            } catch (e) { throw e; }
+        }
+
+        // --- 圖片全螢幕檢視器 (Zoom & Pan) ---
+        let imgScale = 1, imgPosX = 0, imgPosY = 0, isDragging = false, startX, startY;
+        function openFullscreenImage(src) {
+            document.getElementById('fullscreenImg').src = src;
+            document.getElementById('imageViewer').classList.remove('hidden');
+            imgScale = 1; imgPosX = 0; imgPosY = 0; updateImageTransform();
+            document.body.style.overflow = 'hidden'; // 防止背景滾動
+        }
+        function closeImageViewer() { 
+            document.getElementById('imageViewer').classList.add('hidden'); 
+            document.body.style.overflow = 'auto'; 
+        }
+        function zoomImage(event) {
+            event.preventDefault();
+            imgScale += event.deltaY * -0.002;
+            imgScale = Math.min(Math.max(0.5, imgScale), 10);
+            updateImageTransform();
+        }
+        function startDrag(event) { isDragging = true; startX = event.clientX - imgPosX; startY = event.clientY - imgPosY; document.getElementById('imageContainer').classList.add('active:cursor-grabbing'); }
+        function dragImage(event) {
+            if (!isDragging) return;
+            event.preventDefault();
+            imgPosX = event.clientX - startX; imgPosY = event.clientY - startY;
+            updateImageTransform();
+        }
+        function endDrag() { isDragging = false; document.getElementById('imageContainer').classList.remove('active:cursor-grabbing'); }
+        function updateImageTransform() { document.getElementById('fullscreenImg').style.transform = `translate(${imgPosX}px, ${imgPosY}px) scale(${imgScale})`; }
+
+        // --- 6 大 AI 任務設定與生成 ---
+        const taskConfig = {
+            'brand_positioning': {
+                fields: [{id: 'q1', label: '1. 公司核心優勢 (必填)', ph: '範例：具備15年空間設計經驗與一條龍整合服務'},{id: 'q2', label: '2. 競爭對手差異 (必填)', ph: '範例：我們能把控品質，但價格偏高'},{id: 'q3', label: '3. 近期最大市場挑戰', ph: '範例：客戶預算縮減，常拿我們跟模組化廠商比價'},{id: 'q4', label: '4. 期望的品牌聯想關鍵詞', ph: '範例：高端、可靠、全流程把控專家'}],
+                promptTemplate: "產出「品牌定位初步診斷報告」。架構：1.核心優勢萃取 2.市場差異化建議 3.痛點突圍策略 4.品牌敘事方向。資料：優勢({q1}), 競爭({q2}), 挑戰({q3}), 期望({q4})。"
+            },
+            'case_study': {
+                fields: [{id: 'q1', label: '1. 專案名稱與客戶背景', ph: '範例：2023 國際智慧城市大展 - A企業主場館'},{id: 'q2', label: '2. 客戶當時痛點/挑戰', ph: '範例：展品體積大且重，但攤位動線不良'},{id: 'q3', label: '3. 我們的破局策略', ph: '範例：利用模組化桁架改變空間結構'},{id: 'q4', label: '4. 最終成效與商業價值', ph: '範例：展期人流量較往年增加30%'}],
+                promptTemplate: "產出「代表案例品牌故事」。架構：1.專案背景 2.設計策略與破局解法 3.執行亮點 4.商業價值。資料：專案({q1}), 痛點({q2}), 策略({q3}), 成效({q4})。"
+            },
+            'rfp_analysis': {
+                fields: [{id: 'q1', label: '1. 標案名稱與規模', ph: '範例：國家級科博館年度特展 (預算約 800 萬)'},{id: 'q2', label: '2. RFP 核心訴求摘要', ph: '範例：強調沉浸式體驗、需符合 ESG 環保材質規範'},{id: 'q3', label: '3. 我們可對應的過往案例', ph: '範例：2021 文博會主場館'},{id: 'q4', label: '4. 我方評估的潛在風險', ph: '範例：環保材質供應商交期不穩定'}],
+                promptTemplate: "產出「提案架構與風險評估報告」。架構：1.需求核心拆解 2.潛在風險與防範 3.提案大綱 4.案例匹配策略。資料：專案({q1}), 訴求({q2}), 案例({q3}), 風險({q4})。"
+            },
+            'workflow_design': {
+                fields: [{id: 'q1', label: '1. 目前最混亂/卡關的環節', ph: '範例：業務把需求交給設計部時規格不清'},{id: 'q2', label: '2. 牽涉的主要職位', ph: '範例：專案經理(PM)、3D設計師、業務'},{id: 'q3', label: '3. 內部最常見的抱怨', ph: '範例：設計師覺得業務亂答應客戶'},{id: 'q4', label: '4. 期望達成的管理目標', ph: '範例：建立清晰的需求 Check-list'}],
+                promptTemplate: "產出「專案 workflow 初版流程建議書」。架構：1.痛點診斷 2.接案至結案階段劃分 3.跨部門權責定義 4.標準化表單建議。資料：卡關點({q1}), 角色({q2}), 抱怨({q3}), 目標({q4})。"
+            },
+            'ai_scenarios': {
+                fields: [{id: 'q1', label: '1. 最耗時的瓶頸部門', ph: '範例：企劃部 (寫提案) 與 行政部 (結案)'},{id: 'q2', label: '2. 具體繁瑣重複性任務', ph: '範例：將手寫的會議紀錄打成逐字稿'},{id: 'q3', label: '3. 目前員工對AI的熟悉度', ph: '範例：只有少數人會用免費版 ChatGPT'},{id: 'q4', label: '4. 老闆對導入 AI 的期待', ph: '範例：讓他們不要加班，提升提案品質'}],
+                promptTemplate: "產出「各部門 AI 應用場景清單」。架構：1.痛點任務盤點 2.推薦 AI 工具清單與應用 3.導入步驟 4.預期效率評估。資料：瓶頸({q1}), 繁瑣({q2}), 熟悉度({q3}), 期待({q4})。"
+            },
+            'ai_guidelines': {
+                fields: [{id: 'q1', label: '1. 公司常處理的機敏資料', ph: '範例：未公開的新產品發表會設計圖'},{id: 'q2', label: '2. 管理層對 AI 的最大擔憂', ph: '範例：怕員工把客戶機密餵給 AI'},{id: 'q3', label: '3. AI 產出物的把關機制', ph: '範例：對外合約不可用 AI，文案需總監覆核'},{id: 'q4', label: '4. 員工教育訓練現況', ph: '範例：尚未辦過正式教育訓練'}],
+                promptTemplate: "產出「企業 AI 協作應用規範草案」。架構：1.可用與不可用資料的邊界(資安防護) 2.產出審核流程(Human-in-the-loop) 3.員工風險聲明與培訓建議。資料：機敏({q1}), 擔憂({q2}), 把關({q3}), 訓練({q4})。"
+            }
+        };
+
+        function openModal(title, body) {
+            document.getElementById('modalTitle').innerHTML = title; 
+            document.getElementById('modalBody').innerHTML = body;
+            const modal = document.getElementById('aiModal'); 
+            modal.classList.remove('hidden'); 
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        }
+        function closeModal() {
+            const modal = document.getElementById('aiModal'); modal.classList.add('opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); document.getElementById('modalFooter').classList.add('hidden'); }, 300);
+        }
+
+        let pendingTaskFiles = [];
+        function openTaskForm(type, title) {
+            const config = taskConfig[type];
+            pendingTaskFiles = []; // 重置附件清單
+            
+            let formHtml = `
+                <div class="flex justify-between items-center mb-4 bg-blue-50 p-3 rounded border border-blue-100">
+                    <div class="text-sm text-slate-600"><i class="fa-solid fa-circle-info text-secondary mr-1"></i> 填寫資訊或上傳參考檔案，產出專業報告。</div>
+                    <button onclick="exportEmptyForm('${type}', '${title}')" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded text-sm shadow-sm transition"><i class="fa-solid fa-file-export text-primary mr-1"></i> 匯出空白問卷給客戶</button>
+                </div>
+            `;
+            
+            config.fields.forEach(f => {
+                formHtml += `<div class="mb-4"><label class="block text-sm font-bold text-slate-700 mb-1">${f.label}</label>
+                             <textarea id="t-${f.id}" placeholder="${f.ph}" rows="2" class="w-full border border-slate-300 rounded p-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none custom-scrollbar transition"></textarea></div>`;
+            });
+            
+            // 多檔案上傳區塊
+            formHtml += `
+                <div class="mt-6 border-t pt-4">
+                    <label class="block text-sm font-bold text-slate-700 mb-2"><i class="fa-solid fa-paperclip text-secondary"></i> 附加參考資料 (選填 / 支援 Word, Excel, PDF, 圖片, 音訊)</label>
+                    <input type="file" id="taskFileInput" multiple class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-primary hover:file:bg-blue-100 transition" onchange="handleTaskFileSelect(event)">
+                    <div id="taskFilePreviewList" class="mt-3 space-y-2"></div>
+                </div>
+            `;
+
+            openModal(`<i class="fa-solid fa-file-pen text-accent"></i> 產出：${title}`, formHtml);
+            document.getElementById('modalFooter').classList.remove('hidden');
+            document.getElementById('modalActionBtn').onclick = () => generateTaskReport(type, title, config);
+        }
+
+        function handleTaskFileSelect(e) {
+            const files = Array.from(e.target.files);
+            pendingTaskFiles = pendingTaskFiles.concat(files);
+            renderTaskFileList();
+        }
+        function removeTaskFile(index) {
+            pendingTaskFiles.splice(index, 1);
+            renderTaskFileList();
+        }
+        function renderTaskFileList() {
+            const list = document.getElementById('taskFilePreviewList');
+            list.innerHTML = '';
+            pendingTaskFiles.forEach((file, index) => {
+                list.innerHTML += `
+                <div class="flex justify-between items-center bg-slate-100 px-3 py-2 rounded text-sm border border-slate-200">
+                    <span class="truncate text-slate-600 max-w-[80%]"><i class="fa-solid fa-file-lines mr-2"></i>${file.name}</span>
+                    <button onclick="removeTaskFile(${index})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
+                </div>`;
+            });
+        }
+
+        function exportEmptyForm(type, title) {
+            const config = taskConfig[type];
+            let html = `<h2>${title} (客戶填寫表)</h2><p>請協助填寫以下資訊，以便 TONY 顧問進行專業診斷：</p><br>`;
+            config.fields.forEach(f => {
+                html += `<h3>${f.label}</h3><p style="color:gray;">(${f.ph})</p><br><br><br><hr><br>`;
+            });
+            exportToWordHelper(html, `空白問卷_${title}`);
+            showToast('已匯出空白問卷，可傳送給客戶填寫！');
+        }
+
+        async function generateTaskReport(type, title, config) {
+            let prompt = config.promptTemplate;
+            for (let f of config.fields) {
+                const val = document.getElementById(`t-${f.id}`).value.trim();
+                if(!val && f.label.includes('必填')) { alert(`請填寫：${f.label}`); return; }
+                prompt = prompt.replace(`{${f.id}}`, val || '無提供');
+            }
+
+            document.getElementById('modalBody').innerHTML = `<div class="text-center py-16"><i class="fa-solid fa-spinner fa-spin text-4xl text-primary mb-4"></i><p class="font-bold text-lg text-slate-700">TONY 顧問正在解析資料與撰寫報告...</p></div>`;
+            document.getElementById('modalFooter').classList.add('hidden');
+
+            try {
+                // 處理所有附加檔案
+                let fileParts = [];
+                for(let file of pendingTaskFiles) {
+                    const parsed = await parseFileContent(file);
+                    if(parsed) fileParts.push(parsed);
+                }
+
+                const reportContent = await advancedCallGemini(prompt, TONY_PERSONA, fileParts);
+                let html = reportContent.replace(/^### (.*$)/gim, '<h3 class="text-lg font-bold text-primary mt-5 mb-2 border-l-4 border-accent pl-2">$1</h3>').replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold text-primary mt-6 mb-3 border-b-2 border-slate-200 pb-2">$1</h2>').replace(/^# (.*$)/gim, '<h1 class="text-2xl font-bold text-dark mt-2 mb-4">$1</h1>').replace(/\*\*(.*?)\*\*/g, '<strong class="text-accent">$1</strong>').replace(/^\* (.*$)/gim, '<li class="ml-4 list-disc mb-1">$1</li>').replace(/\n/g, '<br>').replace(/<\/li><br>/g, '</li>');
+                
+                document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-file-invoice text-green-500"></i> ${title}`;
+                
+                document.getElementById('modalBody').innerHTML = `
+                    <div class="flex justify-end mb-4 bg-slate-100 p-2 rounded border border-slate-200 sticky top-0 z-10 shadow-sm gap-2">
+                        <button id="exportTaskBtn" class="bg-primary hover:bg-blue-800 text-white px-4 py-2 rounded shadow transition flex items-center gap-2 font-medium"><i class="fa-solid fa-file-word"></i> 匯出 Word</button>
+                        <button id="syncTaskBtn" class="bg-success hover:bg-emerald-600 text-white px-4 py-2 rounded shadow transition flex items-center gap-2 font-medium"><i class="fa-brands fa-google-drive"></i> 儲存至雲端</button>
+                    </div>
+                    <div id="taskReportArea" class="bg-white p-6 rounded border border-slate-200 text-slate-700 leading-relaxed text-sm shadow-sm">${html}</div>`;
+                
+                document.getElementById('exportTaskBtn').onclick = () => exportSectionToWord('taskReportArea', `TONY顧問交付_${title}`);
+                document.getElementById('syncTaskBtn').onclick = function() { simulateDriveSync(`TONY顧問交付_${title}`, this, document.getElementById('taskReportArea').innerHTML); };
+            } catch (e) {
+                document.getElementById('modalBody').innerHTML = `<div class="text-red-500 p-4 bg-red-50 rounded border border-red-200 font-medium">生成失敗：${e.message}</div>`;
+            }
+        }
+
+        // --- Google Drive 雲端真實授權 (OAuth 2.0) ---
+        function saveFolderId() {
+            let input = document.getElementById('folderIdInput').value.trim();
+            if(!input) { targetFolderId = ''; showToast('已設定為存入雲端根目錄'); return; }
+            let id = input;
+            if (input.includes('folders/')) id = input.split('folders/')[1].split('?')[0];
+            else if (input.includes('id=')) id = input.split('id=')[1].split('&')[0];
+            targetFolderId = id;
+            localStorage.setItem('google_drive_folder_id', id);
+            showToast('資料夾目標設定成功！報告將自動存入該資料夾。');
+        }
+
+        function simulateDriveConnection() {
+            const clientId = document.getElementById('clientIdInput').value.trim();
+            if(!clientId) { alert('請輸入您的 Google OAuth Client ID！'); return; }
+            
+            const btn = document.getElementById('btnConnectDrive');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 請求授權中...';
+            
+            try {
+                const client = google.accounts.oauth2.initTokenClient({
+                    client_id: clientId,
+                    scope: 'https://www.googleapis.com/auth/drive.file',
+                    callback: (response) => {
+                        if (response && response.access_token) {
+                            driveToken = response.access_token;
+                            isDriveConnected = true;
+                            btn.innerHTML = '<i class="fa-solid fa-check"></i> 雲端已授權';
+                            btn.classList.replace('bg-slate-800', 'bg-success');
+                            document.getElementById('driveIconBg').classList.replace('bg-slate-100', 'bg-emerald-100');
+                            document.getElementById('driveIconBg').classList.replace('text-slate-400', 'text-success');
+                            document.getElementById('driveStatusText').innerHTML = '<span class="text-success font-bold">已安全連線至 Google Workspace</span>';
+                            document.getElementById('folderIdArea').classList.remove('hidden');
+                            showToast('Google Drive 已成功連線！現在可以將報告儲存為 Google Docs。');
+                        }
+                    },
+                });
+                client.requestAccessToken();
+            } catch(e) {
+                btn.innerHTML = '<i class="fa-solid fa-link"></i> 進行雲端授權';
+                alert('載入 Google 授權模組失敗，請確認網址與 Client ID 設定。');
+            }
+        }
+
+        async function simulateDriveSync(filename, btnElement, htmlContent) {
+            if(!isDriveConnected || !driveToken) { alert("請先完成上方 Google Drive 雲端安全授權！"); return; }
+            
+            const originalHtml = btnElement.innerHTML;
+            btnElement.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 寫入 Docs 中...';
+            btnElement.classList.add('pointer-events-none');
+            
+            try {
+                const boundary = 'foo_bar_baz';
+                let metadata = { name: filename, mimeType: 'application/vnd.google-apps.document' };
+                if (targetFolderId) metadata.parents = [targetFolderId];
+                
+                const multipartRequestBody =
+                    `\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
+                    JSON.stringify(metadata) +
+                    `\r\n--${boundary}\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n` +
+                    htmlContent +
+                    `\r\n--${boundary}--`;
+
+                const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + driveToken, 'Content-Type': `multipart/related; boundary=${boundary}` },
+                    body: multipartRequestBody
+                });
+                
+                if(!res.ok) throw new Error('上傳失敗');
+                
+                btnElement.innerHTML = '<i class="fa-solid fa-cloud-check"></i> 已存入雲端';
+                btnElement.classList.replace('bg-success', 'bg-slate-500');
+                showToast(`成功！報告已建立為 Google Docs 存入雲端。`);
+                
+                setTimeout(() => {
+                    btnElement.innerHTML = originalHtml;
+                    btnElement.classList.replace('bg-slate-500', 'bg-success');
+                    btnElement.classList.remove('pointer-events-none');
+                }, 3000);
+            } catch(e) {
+                btnElement.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> 儲存失敗';
+                alert("雲端寫入失敗，請確認資料夾權限與授權狀態！");
+            }
+        }
+
+        // --- 12 題啟動會議診斷 ---
+        function clearKickoffForm() { for(let i=1; i<=12; i++) { document.getElementById(`k-q${i}`).value = ''; } }
+        async function generateKickoffReport() {
+            if(!globalApiKey) { alert('請先在頂部輸入 API Key！'); return; }
+            let answers = [];
+            for(let i=1; i<=12; i++) { answers.push(`Q${i}: ${document.getElementById(`k-q${i}`).value.trim() || '無紀錄'}`); }
+
+            const container = document.getElementById('kickoffReportContainer');
+            const content = document.getElementById('kickoffReportContent');
+            container.classList.remove('hidden');
+            content.innerHTML = `<div class="text-center py-16"><i class="fa-solid fa-wand-magic-sparkles text-5xl text-success mb-6 animate-pulse"></i><h3 class="text-2xl font-bold text-slate-800 mb-2">TONY 顧問正在深度剖析 12 題資訊...</h3></div>`;
+            container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            try {
+                const prompt = `依據卡爾吉特啟動會議的 12 題訪談紀錄，產出「TONY 顧問深度診斷報告」。客戶回饋：\n${answers.join('\n')}\n架構：1.綜合診斷總結 2.分項深度剖析(品牌/提案/流程/知識) 3.三階段行動方案。`;
+                const reportMd = await advancedCallGemini(prompt, TONY_PERSONA);
+                content.innerHTML = reportMd.replace(/^### (.*$)/gim, '<h3 class="text-lg font-bold text-primary mt-6 mb-2 border-l-4 border-success pl-2 bg-emerald-50 py-1">$1</h3>').replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold text-success mt-8 mb-4 border-b-2 border-emerald-100 pb-2">$1</h2>').replace(/\*\*(.*?)\*\*/g, '<strong class="text-accent">$1</strong>').replace(/^\* (.*$)/gim, '<li class="ml-6 list-disc mb-1">$1</li>').replace(/\n/g, '<br>').replace(/<\/li><br>/g, '</li>');
+            } catch(e) { content.innerHTML = `<div class="text-red-500 font-bold">診斷失敗：${e.message}</div>`; }
+        }
+
+        // --- Chatbot AI 助理 ---
+        function toggleChat() {
+            const c = document.getElementById('chatbox-container'), b = document.querySelector('#chatFabBtn span.absolute');
+            if(c.classList.contains('hidden')) { c.classList.remove('hidden'); c.classList.add('flex'); if(b) b.remove(); scrollToBottom(); }
+            else { c.classList.add('hidden'); c.classList.remove('flex'); }
+        }
+        function scrollToBottom() { const m = document.getElementById('chatMessages'); m.scrollTop = m.scrollHeight; }
+        
+        function toggleChatFontSize() {
+            currentChatFontSizeIndex = (currentChatFontSizeIndex + 1) % chatFontSizes.length;
+            document.querySelectorAll('.chat-bubble-text').forEach(bubble => {
+                bubble.classList.remove('text-sm', 'text-base', 'text-lg');
+                bubble.classList.add(chatFontSizes[currentChatFontSizeIndex]);
+            });
+            setTimeout(scrollToBottom, 100);
+        }
+
+        function appendMessage(sender, text) {
+            const m = document.getElementById('chatMessages'), isU = sender === 'user';
+            const fText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+            const div = document.createElement('div'); div.className = `flex items-start gap-2 max-w-[85%] ${isU ? 'ml-auto flex-row-reverse' : ''}`;
+            div.innerHTML = (isU ? `<div class="w-7 h-7 rounded-full bg-slate-300 flex items-center justify-center text-xs text-white font-bold flex-shrink-0 mt-1 shadow-sm"><i class="fa-solid fa-user"></i></div>` : `<img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" class="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-1 shadow-sm border border-slate-200">`) + `<div class="${isU ? 'bg-primary text-white rounded-tr-none' : 'bg-white border border-slate-200 text-slate-700 rounded-tl-none'} px-4 py-2.5 rounded-2xl shadow-sm chat-bubble-text ${chatFontSizes[currentChatFontSizeIndex]} break-words overflow-hidden leading-relaxed">${fText}</div>`;
+            m.appendChild(div); scrollToBottom();
+            chatExportHtml.push(`<p><strong>${isU ? '使用者' : 'TONY 顧問'}:</strong><br>${fText}</p><hr>`);
+        }
+
+        async function handleChatFileSelect(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+            const parsed = await parseFileContent(file);
+            if(parsed) {
+                pendingChatFileContent = parsed;
+                document.getElementById('chatFileName').innerHTML = `<i class="fa-solid fa-file-check text-green-500 mr-1"></i> 已附夾: ${file.name}`;
+                document.getElementById('chatAttachmentPreview').classList.remove('hidden');
+            }
+            e.target.value = '';
+        }
+        function clearChatAttachment() { pendingChatFileContent = null; document.getElementById('chatAttachmentPreview').classList.add('hidden'); }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput'), text = input.value.trim();
+            if(!text && !pendingChatFileContent) return; 
+            if(!globalApiKey) { alert("請先輸入 API Key！"); return; }
+            
+            let userDisplay = text || '[傳送了檔案，請您分析]';
+            appendMessage('user', userDisplay); 
+            input.value = '';
+            
+            let userPart = [];
+            if(text) userPart.push({ text: text });
+            if(pendingChatFileContent) {
+                if(pendingChatFileContent.type === 'text') userPart.push({ text: pendingChatFileContent.text });
+                else userPart.push({ inlineData: { mimeType: pendingChatFileContent.mimeType, data: pendingChatFileContent.data } });
+                clearChatAttachment();
+            }
+            chatContextArray.push({ role: "user", parts: userPart });
+            
+            const id = 'l-'+Date.now();
+            document.getElementById('chatMessages').insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center gap-2 max-w-[85%]"><img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" class="w-6 h-6 rounded-full opacity-50"><div class="text-xs text-slate-500 font-medium">TONY 顧問檢索與思考中...</div></div>`);
+            scrollToBottom();
+            
+            try { 
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${globalApiKey}`;
+                const payload = { contents: chatContextArray, systemInstruction: { parts: [{ text: TONY_PERSONA + "\n結合最新 AI 趨勢回答。" }] } };
+                const response = await fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+                const data = await response.json();
+                if(data.error) throw new Error(data.error.message);
+                
+                const resText = data.candidates[0].content.parts[0].text;
+                document.getElementById(id).remove(); 
+                appendMessage('bot', resText); 
+                chatContextArray.push({ role: "model", parts: [{ text: resText }] });
+            } catch(e) { document.getElementById(id).remove(); appendMessage('bot', `系統錯誤：${e.message}`); chatContextArray.pop(); }
+        }
+        function exportChatToWord() { if(!chatExportHtml.length) return alert("無對話"); exportToWordHelper(chatExportHtml.join(''), 'TONY顧問_AI助理對話紀錄'); }
+    </script>
+</body>
+</html>
